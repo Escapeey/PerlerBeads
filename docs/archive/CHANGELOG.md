@@ -32,7 +32,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `3146441` | `31464410c71cc3475d4b7b8b9213ae1032caa385` | feat: v0.1.0 3D 自由视角 + GLB 导出（view3d+vendor+UI+测试） |
-| H2 | docs | `待回填` | `待回填` | docs: v0.1.0 变更文档 + 开发者日志（回溯点） |
+| H2 | docs | `0092f9f` | `0092f9f3249f9e40e7dfa5b601fe2f1f6469a0ea` | docs: v0.1.0 变更文档 + 开发者日志（回溯点） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H1/H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/ui_3d.mjs` → ALL PASS（3D 激活、WebGL 1022×724、12,504 豆、轨道旋转生效、
