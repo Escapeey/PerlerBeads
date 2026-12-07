@@ -1,0 +1,227 @@
+/* app.js — 页面交互：双来源图片、密度系数、风格/背景/阈值、预览与下载。 */
+(function () {
+  "use strict";
+  const core = window.BeadCore;
+  const render = window.BeadRender;
+  const VERSION = "v0.0.1";
+
+  const PRESETS = [
+    { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
+    { id: "DeepSeek", name: "DeepSeek", original: "DeepSeek.jpg", silhouette: "DeepSeek剪影.png" },
+    { id: "Gemini", name: "Gemini", original: "Gemini.jpg", silhouette: "Gemini剪影.png" },
+    { id: "GPT", name: "GPT", original: "GPT.jpg", silhouette: "GPT剪影.png" },
+    { id: "Grok", name: "Grok", original: "Grok.jpg", silhouette: "Grok剪影.png" },
+    { id: "Kimi", name: "Kimi", original: "Kimi.jpg", silhouette: "Kimi剪影.png" },
+    { id: "Qwen", name: "千问", original: "千问.jpg", silhouette: "千问剪影.png" },
+    { id: "Hakimi", name: "哈基米", original: "哈基米.png", silhouette: "哈基米剪影.png" },
+  ];
+  const ASSET = "assets/presets/";
+  const MAX_SAMPLE_SIDE = 4096; // 采样分辨率上限（性能护栏）
+
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    original: null, silhouette: null,
+    originalLabel: "", silhouetteLabel: "",
+    density: 15, style: "metal", background: "dark",
+    threshold: core.DEFAULT_THRESHOLD,
+    activePreset: null,
+  };
+  let lastRender = null;
+  let debounceTimer = null;
+
+  // ---------- 图片加载 ----------
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const scale = Math.min(1, MAX_SAMPLE_SIDE / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        resolve({ data, width: w, height: h, url: src });
+      };
+      img.onerror = () => reject(new Error("图片加载失败: " + src));
+      img.src = src;
+    });
+  }
+
+  function setSlot(kind, imgObj, label) {
+    if (kind === "original") { state.original = imgObj; state.originalLabel = label; }
+    else { state.silhouette = imgObj; state.silhouetteLabel = label; }
+    const prev = $(kind === "original" ? "origPreview" : "silPreview");
+    const nameEl = $(kind === "original" ? "origName" : "silName");
+    if (imgObj) {
+      prev.src = imgObj.url; prev.hidden = false;
+      nameEl.textContent = label;
+    } else {
+      prev.hidden = true; prev.removeAttribute("src");
+      nameEl.textContent = kind === "silhouette" ? "（未设置 = 全铺满）" : "（未设置）";
+    }
+  }
+
+  // ---------- 生成 ----------
+  function generate() {
+    if (!state.original) { showPlaceholder("请选择内置素材或上传原图"); return; }
+    updateGridInfo();
+    const t0 = performance.now();
+    const result = core.generate({
+      original: state.original, silhouette: state.silhouette,
+      density: state.density, threshold: state.threshold,
+    });
+    lastRender = render.renderBeads(result, {
+      style: state.style, background: state.background,
+    });
+    const ms = (performance.now() - t0).toFixed(0);
+    const colors = new Set();
+    for (const b of result.beads) colors.add(((b.r | 0) << 16) | ((b.g | 0) << 8) | (b.b | 0));
+    $("statBeads").textContent = `豆粒 ${result.selectedCount.toLocaleString()} / ${result.cellCount.toLocaleString()}`;
+    $("statGrid").textContent = `网格 ${result.spec.cols}×${result.spec.rows}`;
+    $("statColors").textContent = `颜色 ${colors.size.toLocaleString()}`;
+    $("statTime").textContent = `${ms} ms`;
+    $("downloadBtn").disabled = false;
+    $("placeholder").hidden = true;
+    $("preview").hidden = false;
+    drawPreview();
+  }
+
+  function showPlaceholder(msg) {
+    lastRender = null;
+    $("placeholder").hidden = false;
+    $("placeholder").textContent = msg;
+    $("preview").hidden = true;
+    $("downloadBtn").disabled = true;
+    $("statBeads").textContent = $("statGrid").textContent = $("statColors").textContent = $("statTime").textContent = "—";
+  }
+
+  function drawPreview() {
+    if (!lastRender) return;
+    const wrap = $("canvasWrap");
+    const canvas = $("preview");
+    const dpr = window.devicePixelRatio || 1;
+    const cw = wrap.clientWidth, ch = wrap.clientHeight;
+    canvas.width = Math.max(1, Math.round(cw * dpr));
+    canvas.height = Math.max(1, Math.round(ch * dpr));
+    canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const { canvas: src, width: W, height: H } = lastRender;
+    const scale = Math.min(canvas.width / W, canvas.height / H);
+    const dw = W * scale, dh = H * scale;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(src, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+  }
+
+  function scheduleGenerate() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(generate, 120);
+  }
+
+  // ---------- 素材 / 上传 ----------
+  function buildPresets() {
+    const grid = $("presetGrid");
+    for (const p of PRESETS) {
+      const btn = document.createElement("button");
+      btn.className = "preset"; btn.dataset.id = p.id; btn.type = "button";
+      btn.innerHTML = `<img src="${ASSET + p.original}" alt="${p.name}" loading="lazy"><span>${p.name}</span>`;
+      btn.addEventListener("click", () => selectPreset(p));
+      grid.appendChild(btn);
+    }
+  }
+
+  async function selectPreset(p) {
+    state.activePreset = p.id;
+    document.querySelectorAll(".preset").forEach((el) => el.classList.toggle("active", el.dataset.id === p.id));
+    try {
+      const [o, s] = await Promise.all([loadImage(ASSET + p.original), loadImage(ASSET + p.silhouette)]);
+      setSlot("original", o, p.name + " · 内置");
+      setSlot("silhouette", s, p.name + "剪影 · 内置");
+      generate();
+    } catch (e) { showPlaceholder(e.message); }
+  }
+
+  function bindUpload(inputId, kind) {
+    $(inputId).addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await loadImage(url);
+        setSlot(kind, img, file.name + " · 上传");
+        state.activePreset = null;
+        document.querySelectorAll(".preset").forEach((el) => el.classList.remove("active"));
+        generate();
+      } catch (e) { showPlaceholder(e.message); }
+    });
+  }
+
+  // ---------- 下载 ----------
+  function download() {
+    if (!lastRender) return;
+    lastRender.canvas.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `perler-${state.activePreset || "custom"}-d${state.density}-${state.style}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }, "image/png");
+  }
+
+  // ---------- 初始化 ----------
+  function init() {
+    $("versionBadge").textContent = VERSION;
+    $("footerVersion").textContent = VERSION;
+    buildPresets();
+    bindUpload("origFile", "original");
+    bindUpload("silFile", "silhouette");
+    $("clearSil").addEventListener("click", () => { setSlot("silhouette", null, ""); generate(); });
+    $("generateBtn").addEventListener("click", generate);
+    $("downloadBtn").addEventListener("click", download);
+
+    const density = $("density");
+    density.value = state.density;
+    $("densityVal").textContent = state.density;
+    density.addEventListener("input", () => {
+      state.density = +density.value;
+      $("densityVal").textContent = state.density;
+      updateGridInfo();
+      scheduleGenerate();
+    });
+    $("style").addEventListener("change", (e) => { state.style = e.target.value; scheduleGenerate(); });
+    $("background").addEventListener("change", (e) => { state.background = e.target.value; scheduleGenerate(); });
+    const thr = $("threshold");
+    thr.value = state.threshold;
+    $("thrVal").textContent = (+state.threshold).toFixed(3);
+    thr.addEventListener("input", () => {
+      state.threshold = +thr.value;
+      $("thrVal").textContent = state.threshold.toFixed(3);
+      scheduleGenerate();
+    });
+    window.addEventListener("resize", drawPreview);
+
+    // URL 参数（便于分享 / 自动化截图）: ?preset=DeepSeek&density=15&style=metal&background=dark&auto=1
+    const q = new URLSearchParams(location.search);
+    if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; }
+    if (q.get("style")) { state.style = q.get("style"); $("style").value = state.style; }
+    if (q.get("background")) { state.background = q.get("background"); $("background").value = state.background; }
+    updateGridInfo();
+    const presetId = q.get("preset");
+    if (presetId) {
+      const p = PRESETS.find((x) => x.id === presetId);
+      if (p) selectPreset(p);
+    } else if (q.get("auto")) {
+      selectPreset(PRESETS[1]);
+    }
+  }
+
+  function updateGridInfo() {
+    if (!state.original) { $("gridInfo").textContent = "网格 —"; return; }
+    const s = core.gridSpec(state.original.width, state.original.height, state.density);
+    $("gridInfo").textContent = `网格 ${s.cols}×${s.rows}（豆间距系数 ${s.beadFill.toFixed(3)}）`;
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

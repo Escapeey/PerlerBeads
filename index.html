@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拼豆图生成器 · PerlerBeads</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <h1>拼豆图生成器</h1>
+    <span class="sub">移植自 Blender《拼豆.blend》几何节点管线</span>
+  </div>
+  <span class="badge" id="versionBadge">v0.0.1</span>
+</header>
+
+<main class="layout">
+  <aside class="controls">
+    <section class="panel">
+      <h2>① 图片来源</h2>
+      <p class="hint">点击内置素材一键载入「原图 + 剪影」，或分别为两个槽位上传本地图片。</p>
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="slots">
+        <div class="slot">
+          <div class="slot-head"><strong>原图</strong><span class="slot-name" id="origName">（未设置）</span></div>
+          <div class="slot-prev"><img id="origPreview" hidden alt="原图预览"></div>
+          <label class="btn upload">上传原图<input type="file" id="origFile" accept="image/*" hidden></label>
+        </div>
+        <div class="slot">
+          <div class="slot-head"><strong>剪影图</strong><span class="slot-name" id="silName">（未设置 = 全铺满）</span></div>
+          <div class="slot-prev"><img id="silPreview" hidden alt="剪影预览"></div>
+          <div class="row">
+            <label class="btn upload">上传剪影<input type="file" id="silFile" accept="image/*" hidden></label>
+            <button class="btn ghost" id="clearSil" type="button">清除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>② 参数</h2>
+      <div class="field">
+        <label for="density">拼豆密度系数 <output id="densityVal">15</output></label>
+        <input type="range" id="density" min="3" max="40" step="1" value="15">
+        <div class="hint" id="gridInfo">网格 —</div>
+      </div>
+      <div class="field row2">
+        <div>
+          <label for="style">渲染风格</label>
+          <select id="style">
+            <option value="metal">金属质感（Blender 同款）</option>
+            <option value="plastic">明亮塑料</option>
+          </select>
+        </div>
+        <div>
+          <label for="background">背景</label>
+          <select id="background">
+            <option value="dark">深灰</option>
+            <option value="light">浅色</option>
+            <option value="transparent">透明</option>
+          </select>
+        </div>
+      </div>
+      <details class="advanced">
+        <summary>高级设置</summary>
+        <div class="field">
+          <label for="threshold">剪影阈值 <output id="thrVal">0.555</output></label>
+          <input type="range" id="threshold" min="0.05" max="0.95" step="0.005" value="0.5545454509556294">
+          <div class="hint">剪影亮度高于阈值处放置豆粒（默认等价 Blender 颜色渐变 &gt;0.5）。</div>
+        </div>
+      </details>
+      <button class="btn primary" id="generateBtn" type="button">生成拼豆图</button>
+    </section>
+  </aside>
+
+  <section class="output">
+    <div class="output-head">
+      <div class="stats">
+        <span id="statBeads">—</span><span id="statGrid">—</span><span id="statColors">—</span><span id="statTime">—</span>
+      </div>
+      <button class="btn primary" id="downloadBtn" type="button" disabled>下载 PNG</button>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="preview" hidden></canvas>
+      <div class="placeholder" id="placeholder">请选择内置素材或上传原图</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>PerlerBeads <span id="footerVersion">v0.0.1</span></span>
+  <span class="hint">变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md</span>
+</footer>
+
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

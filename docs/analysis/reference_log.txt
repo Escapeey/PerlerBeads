@@ -1,0 +1,13 @@
+00:02.203  blend            | Read blend: "C:\Users\d00944037\workspace\blender\拼豆.blend"
+00:27.750  render           | Saved: 'C:\Users\d00944037\workspace\PerlerBeads\docs\analysis\reference_camera.png'
+00:35.641  render           | Saved: 'C:\Users\d00944037\workspace\PerlerBeads\docs\analysis\reference_top.png'
+saved reference_camera.png
+saved reference_top.png
+realized verts: 20288 attr domain: POINT
+truth beads: 317
+exported truth_original 750 1344
+exported truth_silhouette 1152 2064
+DONE
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit

@@ -1,0 +1,8 @@
+# 大型二进制真值（可由 docs/analysis/reference_and_truth.py 重新导出）
+docs/analysis/*.raw
+# 无头测试浏览器 profile
+.chrome-test/
+# 依赖 / 系统
+node_modules/
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,448 @@
+00:02.172  blend            | Read blend: "C:\Users\d00944037\workspace\blender\拼豆.blend"
+00:02.297  bpy.rna          | WARNING current value '-1' matches no enum in 'ColorManagedInputColorspaceSettings', '(null)', 'name'
+00:02.297  bpy.rna          | WARNING current value '-1' matches no enum in 'ColorManagedInputColorspaceSettings', '(null)', 'name'
+======================================================================
+SCENE: Scene
+======================================================================
+
+### IMAGES ###
+IMAGE: DeepSeek.jpg size=(750, 1344) path=//..\assets\拼豆\DeepSeek.jpg source=FILE colorspace=sRGB
+IMAGE: DeepSeek剪影.png size=(1152, 2064) path=//..\assets\拼豆\DeepSeek剪影.png source=FILE colorspace=sRGB
+IMAGE: Render Result size=(0, 0) path= source=VIEWER colorspace=
+IMAGE: Viewer Node size=(256, 256) path= source=VIEWER colorspace=
+IMAGE: 哈基米.png size=(0, 0) path=//..\assets\哈基米\哈基米.png source=FILE colorspace=sRGB
+
+### OBJECTS ###
+
+OBJECT: Camera type=CAMERA location=[7.358891487121582, -6.925790786743164, 4.958309173583984] scale=[1.0, 1.0, 1.0]
+  camera: type=PERSP lens=50.0 ortho_scale=7.314285755157471 clip=0.10000000149011612-100.0
+  rotation_euler=[1.1093189716339111, 0.0, 0.8149281740188599]
+
+OBJECT: Light type=LIGHT location=[4.076245307922363, 1.0054539442062378, 5.903861999511719] scale=[1.0, 1.0, 1.0]
+  light: type=POINT energy=1000.0 color=[1.0, 1.0, 1.0] size=None
+
+OBJECT: 平面 type=MESH location=[0.0, 0.0, 0.0] scale=[1.0, 1.0, 1.0]
+  mesh: 平面 verts=4 dims=[2.0, 2.0, 0.0]
+  local bbox: x[-1.0000,1.0000] y[-1.0000,1.0000] z[0.0000,0.0000]
+  modifiers: ['几何节点']
+    NODE TREE: 几何节点 (GeometryNodeTree)
+      OUTPUT: 几何数据 (NodeSocketGeometry)
+      INPUT: 几何数据 (NodeSocketGeometry)
+      NODE: 组输出 type=NodeGroupOutput label='' mute=False
+        IN  几何数据 (GEOMETRY) <- 设置材质.Geometry
+        IN   (CUSTOM)
+      NODE: 栅格 type=GeometryNodeMeshGrid label='' mute=False
+        IN  Size X (VALUE) <- 分离 XYZ.X
+        IN  Size Y (VALUE) <- 分离 XYZ.Y
+        IN  Vertices X (INT) <- 分离 XYZ.001.X
+        IN  Vertices Y (INT) <- 分离 XYZ.001.Y
+        OUT Mesh -> 实例化于点上.Points
+        OUT UV Map -> 图像纹理.Vector,图像纹理.001.Vector
+      NODE: 实例化于点上 type=GeometryNodeInstanceOnPoints label='' mute=False
+        IN  Points (GEOMETRY) <- 栅格.Mesh
+        IN  Selection (BOOLEAN) <- 运算.002.Value
+        IN  Instance (GEOMETRY) <- 物体信息.Geometry
+        IN  Pick Instance (BOOLEAN) = False
+        IN  Instance Index (INT) = 0
+        IN  Rotation (ROTATION) = [0.0, 0.0, 0.0]
+        IN  Scale (VECTOR) = [0.05000000074505806, 0.05000000074505806, 0.05000000074505806]
+        OUT Instances -> 存储已命名属性.Geometry
+      NODE: 物体信息 type=GeometryNodeObjectInfo label='' mute=False
+        IN  Object (OBJECT) = <bpy_struct, Object("拼豆豆") at 0x0000022F3D961620>
+        IN  As Instance (BOOLEAN) = False
+        OUT Geometry -> 实例化于点上.Instance
+      NODE: 存储已命名属性 type=GeometryNodeStoreNamedAttribute label='' mute=False
+        data_type=FLOAT_COLOR
+        domain=INSTANCE
+        IN  Geometry (GEOMETRY) <- 实例化于点上.Instances
+        IN  Selection (BOOLEAN) = True
+        IN  Name (STRING) = ['c', 'o', 'l', 'o', 'r']
+        IN  Value (RGBA) <- 图像纹理.Color
+        OUT Geometry -> 设置材质.Geometry
+      NODE: 图像纹理 type=GeometryNodeImageTexture label='' mute=False
+        interpolation=Linear
+        IN  Image (IMAGE) <- 图像.Image
+        IN  Vector (VECTOR) <- 栅格.UV Map
+        IN  Frame (INT) = 0
+        OUT Color -> 存储已命名属性.Value
+      NODE: 设置材质 type=GeometryNodeSetMaterial label='' mute=False
+        IN  Geometry (GEOMETRY) <- 存储已命名属性.Geometry
+        IN  Selection (BOOLEAN) = True
+        IN  Material (MATERIAL) = <bpy_struct, Material("拼豆") at 0x0000022F3D95E720>
+        OUT Geometry -> 组输出.几何数据
+      NODE: 图像 type=GeometryNodeInputImage label='原图' mute=False
+        image=DeepSeek.jpg path=//..\assets\拼豆\DeepSeek.jpg
+        OUT Image -> 图像信息.Image,图像纹理.Image
+      NODE: 图像信息 type=GeometryNodeImageInfo label='' mute=False
+        IN  Image (IMAGE) <- 图像.Image
+        IN  Frame (INT) = 0
+        OUT Width -> 运算.Value
+        OUT Height -> 运算.Value
+      NODE: 运算 type=ShaderNodeMath label='' mute=False
+        operation=DIVIDE
+        IN  Value (VALUE) <- 图像信息.Height
+        IN  Value (VALUE) <- 图像信息.Width
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 合并 XYZ.Y
+      NODE: 合并 XYZ type=ShaderNodeCombineXYZ label='' mute=False
+        IN  X (VALUE) = 1.0
+        IN  Y (VALUE) <- 运算.Value
+        IN  Z (VALUE) = 0.0
+        OUT Vector -> 矢量运算.Vector,矢量运算.001.Vector
+      NODE: 分离 XYZ type=ShaderNodeSeparateXYZ label='' mute=False
+        IN  Vector (VECTOR) <- 矢量运算.Vector
+        OUT X -> 栅格.Size X
+        OUT Y -> 栅格.Size Y
+      NODE: 矢量运算 type=ShaderNodeVectorMath label='' mute=False
+        operation=MULTIPLY
+        IN  Vector (VECTOR) <- 合并 XYZ.Vector
+        IN  Vector (VECTOR) <- 值.Value
+        IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+        IN  Scale (VALUE) = 1.0
+        OUT Vector -> 分离 XYZ.Vector
+      NODE: 分离 XYZ.001 type=ShaderNodeSeparateXYZ label='' mute=False
+        IN  Vector (VECTOR) <- 矢量运算.001.Vector
+        OUT X -> 栅格.Vertices X
+        OUT Y -> 栅格.Vertices Y
+      NODE: 矢量运算.001 type=ShaderNodeVectorMath label='' mute=False
+        operation=MULTIPLY
+        IN  Vector (VECTOR) <- 合并 XYZ.Vector
+        IN  Vector (VECTOR) <- 运算.001.Value
+        IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+        IN  Scale (VALUE) = 1.0
+        OUT Vector -> 分离 XYZ.001.Vector
+      NODE: 值 type=ShaderNodeValue label='拼豆密度' mute=False
+        value=15.0
+        OUT Value -> 矢量运算.Vector,运算.001.Value
+      NODE: 运算.001 type=ShaderNodeMath label='' mute=False
+        operation=MULTIPLY
+        IN  Value (VALUE) <- 值.Value
+        IN  Value (VALUE) = 10.0
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 矢量运算.001.Vector
+      NODE: 图像纹理.001 type=GeometryNodeImageTexture label='' mute=False
+        interpolation=Linear
+        IN  Image (IMAGE) <- 图像.001.Image
+        IN  Vector (VECTOR) <- 栅格.UV Map
+        IN  Frame (INT) = 0
+        OUT Color -> 颜色渐变.Factor
+      NODE: 颜色渐变 type=ShaderNodeValToRGB label='' mute=False
+        ramp interpolation=LINEAR
+        stop pos=0.1090909019112587 color=[0.0, 0.0, 0.0, 1.0]
+        stop pos=1.0 color=[1.0, 1.0, 1.0, 1.0]
+        IN  Factor (VALUE) <- 图像纹理.001.Color
+        OUT Color -> 运算.002.Value
+      NODE: 运算.002 type=ShaderNodeMath label='' mute=False
+        operation=GREATER_THAN
+        IN  Value (VALUE) <- 颜色渐变.Color
+        IN  Value (VALUE) = 0.5
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 实例化于点上.Selection
+      NODE: 图像.001 type=GeometryNodeInputImage label='剪影' mute=False
+        image=DeepSeek剪影.png path=//..\assets\拼豆\DeepSeek剪影.png
+        OUT Image -> 图像纹理.001.Image
+  MODIFIER: 几何节点 type=NODES
+    NODE TREE: 几何节点 (GeometryNodeTree)
+      OUTPUT: 几何数据 (NodeSocketGeometry)
+      INPUT: 几何数据 (NodeSocketGeometry)
+      NODE: 组输出 type=NodeGroupOutput label='' mute=False
+        IN  几何数据 (GEOMETRY) <- 设置材质.Geometry
+        IN   (CUSTOM)
+      NODE: 栅格 type=GeometryNodeMeshGrid label='' mute=False
+        IN  Size X (VALUE) <- 分离 XYZ.X
+        IN  Size Y (VALUE) <- 分离 XYZ.Y
+        IN  Vertices X (INT) <- 分离 XYZ.001.X
+        IN  Vertices Y (INT) <- 分离 XYZ.001.Y
+        OUT Mesh -> 实例化于点上.Points
+        OUT UV Map -> 图像纹理.Vector,图像纹理.001.Vector
+      NODE: 实例化于点上 type=GeometryNodeInstanceOnPoints label='' mute=False
+        IN  Points (GEOMETRY) <- 栅格.Mesh
+        IN  Selection (BOOLEAN) <- 运算.002.Value
+        IN  Instance (GEOMETRY) <- 物体信息.Geometry
+        IN  Pick Instance (BOOLEAN) = False
+        IN  Instance Index (INT) = 0
+        IN  Rotation (ROTATION) = [0.0, 0.0, 0.0]
+        IN  Scale (VECTOR) = [0.05000000074505806, 0.05000000074505806, 0.05000000074505806]
+        OUT Instances -> 存储已命名属性.Geometry
+      NODE: 物体信息 type=GeometryNodeObjectInfo label='' mute=False
+        IN  Object (OBJECT) = <bpy_struct, Object("拼豆豆") at 0x0000022F3D961620>
+        IN  As Instance (BOOLEAN) = False
+        OUT Geometry -> 实例化于点上.Instance
+      NODE: 存储已命名属性 type=GeometryNodeStoreNamedAttribute label='' mute=False
+        data_type=FLOAT_COLOR
+        domain=INSTANCE
+        IN  Geometry (GEOMETRY) <- 实例化于点上.Instances
+        IN  Selection (BOOLEAN) = True
+        IN  Name (STRING) = ['c', 'o', 'l', 'o', 'r']
+        IN  Value (RGBA) <- 图像纹理.Color
+        OUT Geometry -> 设置材质.Geometry
+      NODE: 图像纹理 type=GeometryNodeImageTexture label='' mute=False
+        interpolation=Linear
+        IN  Image (IMAGE) <- 图像.Image
+        IN  Vector (VECTOR) <- 栅格.UV Map
+        IN  Frame (INT) = 0
+        OUT Color -> 存储已命名属性.Value
+      NODE: 设置材质 type=GeometryNodeSetMaterial label='' mute=False
+        IN  Geometry (GEOMETRY) <- 存储已命名属性.Geometry
+        IN  Selection (BOOLEAN) = True
+        IN  Material (MATERIAL) = <bpy_struct, Material("拼豆") at 0x0000022F3D95E720>
+        OUT Geometry -> 组输出.几何数据
+      NODE: 图像 type=GeometryNodeInputImage label='原图' mute=False
+        image=DeepSeek.jpg path=//..\assets\拼豆\DeepSeek.jpg
+        OUT Image -> 图像信息.Image,图像纹理.Image
+      NODE: 图像信息 type=GeometryNodeImageInfo label='' mute=False
+        IN  Image (IMAGE) <- 图像.Image
+        IN  Frame (INT) = 0
+        OUT Width -> 运算.Value
+        OUT Height -> 运算.Value
+      NODE: 运算 type=ShaderNodeMath label='' mute=False
+        operation=DIVIDE
+        IN  Value (VALUE) <- 图像信息.Height
+        IN  Value (VALUE) <- 图像信息.Width
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 合并 XYZ.Y
+      NODE: 合并 XYZ type=ShaderNodeCombineXYZ label='' mute=False
+        IN  X (VALUE) = 1.0
+        IN  Y (VALUE) <- 运算.Value
+        IN  Z (VALUE) = 0.0
+        OUT Vector -> 矢量运算.Vector,矢量运算.001.Vector
+      NODE: 分离 XYZ type=ShaderNodeSeparateXYZ label='' mute=False
+        IN  Vector (VECTOR) <- 矢量运算.Vector
+        OUT X -> 栅格.Size X
+        OUT Y -> 栅格.Size Y
+      NODE: 矢量运算 type=ShaderNodeVectorMath label='' mute=False
+        operation=MULTIPLY
+        IN  Vector (VECTOR) <- 合并 XYZ.Vector
+        IN  Vector (VECTOR) <- 值.Value
+        IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+        IN  Scale (VALUE) = 1.0
+        OUT Vector -> 分离 XYZ.Vector
+      NODE: 分离 XYZ.001 type=ShaderNodeSeparateXYZ label='' mute=False
+        IN  Vector (VECTOR) <- 矢量运算.001.Vector
+        OUT X -> 栅格.Vertices X
+        OUT Y -> 栅格.Vertices Y
+      NODE: 矢量运算.001 type=ShaderNodeVectorMath label='' mute=False
+        operation=MULTIPLY
+        IN  Vector (VECTOR) <- 合并 XYZ.Vector
+        IN  Vector (VECTOR) <- 运算.001.Value
+        IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+        IN  Scale (VALUE) = 1.0
+        OUT Vector -> 分离 XYZ.001.Vector
+      NODE: 值 type=ShaderNodeValue label='拼豆密度' mute=False
+        value=15.0
+        OUT Value -> 矢量运算.Vector,运算.001.Value
+      NODE: 运算.001 type=ShaderNodeMath label='' mute=False
+        operation=MULTIPLY
+        IN  Value (VALUE) <- 值.Value
+        IN  Value (VALUE) = 10.0
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 矢量运算.001.Vector
+      NODE: 图像纹理.001 type=GeometryNodeImageTexture label='' mute=False
+        interpolation=Linear
+        IN  Image (IMAGE) <- 图像.001.Image
+        IN  Vector (VECTOR) <- 栅格.UV Map
+        IN  Frame (INT) = 0
+        OUT Color -> 颜色渐变.Factor
+      NODE: 颜色渐变 type=ShaderNodeValToRGB label='' mute=False
+        ramp interpolation=LINEAR
+        stop pos=0.1090909019112587 color=[0.0, 0.0, 0.0, 1.0]
+        stop pos=1.0 color=[1.0, 1.0, 1.0, 1.0]
+        IN  Factor (VALUE) <- 图像纹理.001.Color
+        OUT Color -> 运算.002.Value
+      NODE: 运算.002 type=ShaderNodeMath label='' mute=False
+        operation=GREATER_THAN
+        IN  Value (VALUE) <- 颜色渐变.Color
+        IN  Value (VALUE) = 0.5
+        IN  Value (VALUE) = 0.5
+        OUT Value -> 实例化于点上.Selection
+      NODE: 图像.001 type=GeometryNodeInputImage label='剪影' mute=False
+        image=DeepSeek剪影.png path=//..\assets\拼豆\DeepSeek剪影.png
+        OUT Image -> 图像纹理.001.Image
+
+OBJECT: 拼豆豆 type=MESH location=[0.0, -14.060203552246094, 0.0] scale=[1.0, 1.0, 1.0]
+  mesh: 柱体 verts=64 dims=[2.0, 2.0, 2.0]
+  local bbox: x[-1.0000,1.0000] y[-1.0000,1.0000] z[-1.0000,1.0000]
+  modifiers: []
+
+### ALL GEOMETRY NODE GROUPS ###
+NODE TREE: 几何节点 (GeometryNodeTree)
+  OUTPUT: 几何数据 (NodeSocketGeometry)
+  INPUT: 几何数据 (NodeSocketGeometry)
+  NODE: 组输出 type=NodeGroupOutput label='' mute=False
+    IN  几何数据 (GEOMETRY) <- 设置材质.Geometry
+    IN   (CUSTOM)
+  NODE: 栅格 type=GeometryNodeMeshGrid label='' mute=False
+    IN  Size X (VALUE) <- 分离 XYZ.X
+    IN  Size Y (VALUE) <- 分离 XYZ.Y
+    IN  Vertices X (INT) <- 分离 XYZ.001.X
+    IN  Vertices Y (INT) <- 分离 XYZ.001.Y
+    OUT Mesh -> 实例化于点上.Points
+    OUT UV Map -> 图像纹理.Vector,图像纹理.001.Vector
+  NODE: 实例化于点上 type=GeometryNodeInstanceOnPoints label='' mute=False
+    IN  Points (GEOMETRY) <- 栅格.Mesh
+    IN  Selection (BOOLEAN) <- 运算.002.Value
+    IN  Instance (GEOMETRY) <- 物体信息.Geometry
+    IN  Pick Instance (BOOLEAN) = False
+    IN  Instance Index (INT) = 0
+    IN  Rotation (ROTATION) = [0.0, 0.0, 0.0]
+    IN  Scale (VECTOR) = [0.05000000074505806, 0.05000000074505806, 0.05000000074505806]
+    OUT Instances -> 存储已命名属性.Geometry
+  NODE: 物体信息 type=GeometryNodeObjectInfo label='' mute=False
+    IN  Object (OBJECT) = <bpy_struct, Object("拼豆豆") at 0x0000022F3D961620>
+    IN  As Instance (BOOLEAN) = False
+    OUT Geometry -> 实例化于点上.Instance
+  NODE: 存储已命名属性 type=GeometryNodeStoreNamedAttribute label='' mute=False
+    data_type=FLOAT_COLOR
+    domain=INSTANCE
+    IN  Geometry (GEOMETRY) <- 实例化于点上.Instances
+    IN  Selection (BOOLEAN) = True
+    IN  Name (STRING) = ['c', 'o', 'l', 'o', 'r']
+    IN  Value (RGBA) <- 图像纹理.Color
+    OUT Geometry -> 设置材质.Geometry
+  NODE: 图像纹理 type=GeometryNodeImageTexture label='' mute=False
+    interpolation=Linear
+    IN  Image (IMAGE) <- 图像.Image
+    IN  Vector (VECTOR) <- 栅格.UV Map
+    IN  Frame (INT) = 0
+    OUT Color -> 存储已命名属性.Value
+  NODE: 设置材质 type=GeometryNodeSetMaterial label='' mute=False
+    IN  Geometry (GEOMETRY) <- 存储已命名属性.Geometry
+    IN  Selection (BOOLEAN) = True
+    IN  Material (MATERIAL) = <bpy_struct, Material("拼豆") at 0x0000022F3D95E720>
+    OUT Geometry -> 组输出.几何数据
+  NODE: 图像 type=GeometryNodeInputImage label='原图' mute=False
+    image=DeepSeek.jpg path=//..\assets\拼豆\DeepSeek.jpg
+    OUT Image -> 图像信息.Image,图像纹理.Image
+  NODE: 图像信息 type=GeometryNodeImageInfo label='' mute=False
+    IN  Image (IMAGE) <- 图像.Image
+    IN  Frame (INT) = 0
+    OUT Width -> 运算.Value
+    OUT Height -> 运算.Value
+  NODE: 运算 type=ShaderNodeMath label='' mute=False
+    operation=DIVIDE
+    IN  Value (VALUE) <- 图像信息.Height
+    IN  Value (VALUE) <- 图像信息.Width
+    IN  Value (VALUE) = 0.5
+    OUT Value -> 合并 XYZ.Y
+  NODE: 合并 XYZ type=ShaderNodeCombineXYZ label='' mute=False
+    IN  X (VALUE) = 1.0
+    IN  Y (VALUE) <- 运算.Value
+    IN  Z (VALUE) = 0.0
+    OUT Vector -> 矢量运算.Vector,矢量运算.001.Vector
+  NODE: 分离 XYZ type=ShaderNodeSeparateXYZ label='' mute=FalseC:\Users\d00944037\workspace\PerlerBeads\docs\analysis\dump_blend.py:105: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if mat.use_nodes:
+C:\Users\d00944037\workspace\PerlerBeads\docs\analysis\dump_blend.py:132: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  if w and w.use_nodes:
+
+    IN  Vector (VECTOR) <- 矢量运算.Vector
+    OUT X -> 栅格.Size X
+    OUT Y -> 栅格.Size Y
+  NODE: 矢量运算 type=ShaderNodeVectorMath label='' mute=False
+    operation=MULTIPLY
+    IN  Vector (VECTOR) <- 合并 XYZ.Vector
+    IN  Vector (VECTOR) <- 值.Value
+    IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+    IN  Scale (VALUE) = 1.0
+    OUT Vector -> 分离 XYZ.Vector
+  NODE: 分离 XYZ.001 type=ShaderNodeSeparateXYZ label='' mute=False
+    IN  Vector (VECTOR) <- 矢量运算.001.Vector
+    OUT X -> 栅格.Vertices X
+    OUT Y -> 栅格.Vertices Y
+  NODE: 矢量运算.001 type=ShaderNodeVectorMath label='' mute=False
+    operation=MULTIPLY
+    IN  Vector (VECTOR) <- 合并 XYZ.Vector
+    IN  Vector (VECTOR) <- 运算.001.Value
+    IN  Vector (VECTOR) = [0.0, 0.0, 0.0]
+    IN  Scale (VALUE) = 1.0
+    OUT Vector -> 分离 XYZ.001.Vector
+  NODE: 值 type=ShaderNodeValue label='拼豆密度' mute=False
+    value=15.0
+    OUT Value -> 矢量运算.Vector,运算.001.Value
+  NODE: 运算.001 type=ShaderNodeMath label='' mute=False
+    operation=MULTIPLY
+    IN  Value (VALUE) <- 值.Value
+    IN  Value (VALUE) = 10.0
+    IN  Value (VALUE) = 0.5
+    OUT Value -> 矢量运算.001.Vector
+  NODE: 图像纹理.001 type=GeometryNodeImageTexture label='' mute=False
+    interpolation=Linear
+    IN  Image (IMAGE) <- 图像.001.Image
+    IN  Vector (VECTOR) <- 栅格.UV Map
+    IN  Frame (INT) = 0
+    OUT Color -> 颜色渐变.Factor
+  NODE: 颜色渐变 type=ShaderNodeValToRGB label='' mute=False
+    ramp interpolation=LINEAR
+    stop pos=0.1090909019112587 color=[0.0, 0.0, 0.0, 1.0]
+    stop pos=1.0 color=[1.0, 1.0, 1.0, 1.0]
+    IN  Factor (VALUE) <- 图像纹理.001.Color
+    OUT Color -> 运算.002.Value
+  NODE: 运算.002 type=ShaderNodeMath label='' mute=False
+    operation=GREATER_THAN
+    IN  Value (VALUE) <- 颜色渐变.Color
+    IN  Value (VALUE) = 0.5
+    IN  Value (VALUE) = 0.5
+    OUT Value -> 实例化于点上.Selection
+  NODE: 图像.001 type=GeometryNodeInputImage label='剪影' mute=False
+    image=DeepSeek剪影.png path=//..\assets\拼豆\DeepSeek剪影.png
+    OUT Image -> 图像纹理.001.Image
+
+### MATERIALS ###
+
+MATERIAL: 拼豆
+  NODE: 原理化 BSDF type=ShaderNodeBsdfPrincipled
+    IN Base Color <- 属性.Color
+    IN Metallic = 1.0
+    IN Roughness = 0.5
+    IN IOR = 1.5
+    IN Alpha = 1.0
+    IN Thin Wall = False
+    IN Normal = [0.0, 0.0, 0.0]
+    IN Weight = 0.0
+    IN Diffuse Roughness = 0.0
+    IN Subsurface Weight = 0.0
+    IN Subsurface Radius = [1.0, 0.20000000298023224, 0.10000000149011612]
+    IN Subsurface Scale = 0.004999999888241291
+    IN Subsurface IOR = 1.399999976158142
+    IN Subsurface Anisotropy = 0.0
+    IN Specular IOR Level = 0.5
+    IN Specular Tint = [1.0, 1.0, 1.0, 1.0]
+    IN Anisotropic = 0.0
+    IN Anisotropic Rotation = 0.0
+    IN Tangent = [0.0, 0.0, 0.0]
+    IN Transmission Weight = 0.0
+    IN Coat Weight = 0.0
+    IN Coat Roughness = 0.029999999329447746
+    IN Coat IOR = 1.5
+    IN Coat Tint = [1.0, 1.0, 1.0, 1.0]
+    IN Coat Normal = [0.0, 0.0, 0.0]
+    IN Sheen Weight = 0.0
+    IN Sheen Roughness = 0.5
+    IN Sheen Tint = [1.0, 1.0, 1.0, 1.0]
+    IN Emission Color = [1.0, 1.0, 1.0, 1.0]
+    IN Emission Strength = 0.0
+    IN Thin Film Thickness = 0.0
+    IN Thin Film IOR = 1.3300000429153442
+    OUT BSDF -> 材质输出.Surface
+  NODE: 材质输出 type=ShaderNodeOutputMaterial
+    IN Surface <- 原理化 BSDF.BSDF
+    IN Volume
+    IN Displacement = [0.0, 0.0, 0.0]
+    IN Thickness = 0.0
+  NODE: 属性 type=ShaderNodeAttribute
+    OUT Color -> 原理化 BSDF.Base Color
+
+### WORLD ###
+  NODE: World Output type=ShaderNodeOutputWorld
+  NODE: Background type=ShaderNodeBackground
+    IN Color = [0.05087608844041824, 0.05087608844041824, 0.05087608844041824, 1.0]
+    IN Strength = 1.0
+    IN Weight = 0.0
+
+### RENDER SETTINGS ###
+engine=BLENDER_EEVEE res=1920x1080 film_transparent=False
+view_transform=AgX look=None
+
+DONE
+Blender 5.2.3 LTS (hash e13b728c6880 built 2026-10-22 01:37:16)
+
+Blender quit
