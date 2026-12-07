@@ -1,5 +1,5 @@
 /* ui_upload.mjs — 通过 Chrome DevTools Protocol 真实驱动文件上传槽位，验证「用户输入」来源。
- * 前置: node tools/serve.mjs 8765  且  chrome --headless=new --remote-debugging-port=9222
+ * 前置: node tools/serve.mjs 8766  且  chrome --headless=new --remote-debugging-port=9222
  * 运行: node test/ui_upload.mjs
  */
 import fs from "node:fs";
@@ -42,7 +42,7 @@ const tab = await newTab("about:blank");
 const c = connect(tab.webSocketDebuggerUrl);
 await c.open;
 await c.send("Page.enable"); await c.send("Runtime.enable"); await c.send("DOM.enable");
-await c.send("Page.navigate", { url: "http://localhost:8765/" });
+await c.send("Page.navigate", { url: "http://localhost:8766/" });
 await c.waitEvent("Page.loadEventFired");
 await sleep(500);
 

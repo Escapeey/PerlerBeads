@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.0.1**
+当前版本：**v0.1.0**（新增 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -26,8 +26,23 @@ node tools/serve.mjs 8765
 3. **渲染风格**：金属质感（Blender 同款暗色金属）/ 明亮塑料；背景深灰 / 浅色 / 透明。
 4. **高级**：剪影阈值（默认等价 Blender 颜色渐变 >0.5）。
 5. 点击「生成拼豆图」，右侧预览；「下载 PNG」导出全分辨率成品。
+6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
+   **拖拽旋转 · 滚轮缩放 · 右键平移**自由视角（同 Blender）；可「重置视角 / 自动旋转」，
+   「下载 PNG」截取当前视角，「导出 GLB」导出三维模型。
 
-URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=dark&auto=1`
+URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=dark&view=3d&auto=1`
+
+## 3D 自由视角（v0.1.0）
+
+- **渲染**：`js/view3d.js` 用 `InstancedMesh(CylinderGeometry)` 单 draw call 绘制数万豆粒；
+  逐豆颜色经 `instanceColor`（sRGB→线性，与 Blender 采样一致）；`MeshPhysicalMaterial`
+  金属（metalness 1 / roughness 0.5）或塑料（clearcoat）；`RoomEnvironment` IBL + 方向光 + ACES 色调映射。
+- **交互**：`OrbitControls` 自由轨道视角；密度/风格/背景改动实时重建并保留当前视角。
+- **依赖**：Three.js r160 已**本地化**到 `js/vendor/`（含 OrbitControls / RoomEnvironment / GLTFExporter / TextureUtils），
+  经 `index.html` 的 importmap 解析，**离线零外部依赖**。
+- **导出 GLB**：`GLTFExporter` 输出 `EXT_mesh_gpu_instancing`（含逐豆 `_COLOR_0`），文件小、几何/位置忠实。
+  已验证可在 **Blender 5.2** 导入（实例展开为独立网格）。注意：Blender glTF 导入器当前**不映射逐实例颜色**，
+  导入后为默认材质（完整颜色见网站 3D 视图）；如需在 Blender 上色可用几何节点按实例着色。
 
 ## 算法（对应 Blender 节点）
 
@@ -41,17 +56,20 @@ URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&ba
 | 豆粒大小 | 实例缩放 0.05 vs 间距 | `beadFill = 1 - 1/(10*density)` |
 
 验证：`node test/validate.mjs`（与 Blender 真值逐豆比对，掩码 317/317、颜色误差 <0.01/255）。
-上传端到端：`node test/ui_upload.mjs`（需先起服务与带 `--remote-debugging-port=9222` 的无头 Chrome）。
+上传端到端：`node test/ui_upload.mjs`；3D 端到端：`node test/ui_3d.mjs`
+（需先起服务 `node tools/serve.mjs 8766` 与带 `--remote-debugging-port=9222` 的无头 Chrome；3D 需 SwiftShader WebGL）。
+GLB 入 Blender：`blender -b --python docs/analysis/verify_glb.py -- docs/analysis/sample_beads.glb`。
 
 ## 目录
 
 ```
-index.html / css/ / js/{core,render,app}.js   站点
+index.html / css/ / js/{core,render,app,view3d}.js   站点（view3d=3D 自由视角）
+js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate.mjs,ui_upload.mjs}             算法真值验证 / 上传端到端
-docs/analysis/                                Blender 结构 dump、参考渲染、真值、截图
-docs/archive/version/v0-0-1.md                变更文档（回溯点）
+test/{validate,ui_upload,ui_3d}.mjs           算法真值 / 上传端到端 / 3D 端到端
+docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
+docs/archive/version/v0-0-1.md, v0-1-0.md     变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 

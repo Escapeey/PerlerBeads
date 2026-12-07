@@ -1,9 +1,11 @@
-/* app.js — 页面交互：双来源图片、密度系数、风格/背景/阈值、预览与下载。 */
+/* app.js — 页面交互：双来源图片、密度系数、风格/背景/阈值、2D 预览 / 3D 自由视角、PNG/GLB 导出。 */
+import { BeadViewer } from "./view3d.js";
+
 (function () {
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.0.1";
+  const VERSION = "v0.1.0";
 
   const PRESETS = [
     { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
@@ -25,9 +27,13 @@
     density: 15, style: "metal", background: "dark",
     threshold: core.DEFAULT_THRESHOLD,
     activePreset: null,
+    viewMode: "2d",
   };
   let lastRender = null;
+  let lastResult = null;
+  let viewer = null;
   let debounceTimer = null;
+  let autoView3d = false;
 
   // ---------- 图片加载 ----------
   function loadImage(src) {
@@ -72,9 +78,8 @@
       original: state.original, silhouette: state.silhouette,
       density: state.density, threshold: state.threshold,
     });
-    lastRender = render.renderBeads(result, {
-      style: state.style, background: state.background,
-    });
+    lastResult = result;
+    lastRender = render.renderBeads(result, { style: state.style, background: state.background });
     const ms = (performance.now() - t0).toFixed(0);
     const colors = new Set();
     for (const b of result.beads) colors.add(((b.r | 0) << 16) | ((b.g | 0) << 8) | (b.b | 0));
@@ -84,17 +89,31 @@
     $("statTime").textContent = `${ms} ms`;
     $("downloadBtn").disabled = false;
     $("placeholder").hidden = true;
-    $("preview").hidden = false;
-    drawPreview();
+
+    if (state.viewMode === "3d") {
+      if (viewer) viewer.setResult(result, { style: state.style, background: state.background });
+      $("preview").hidden = true;
+    } else {
+      $("preview").hidden = false;
+      drawPreview();
+    }
+    updateActions();
+    if (autoView3d) { autoView3d = false; setViewMode("3d"); }
   }
 
   function showPlaceholder(msg) {
-    lastRender = null;
+    lastRender = null; lastResult = null;
     $("placeholder").hidden = false;
     $("placeholder").textContent = msg;
     $("preview").hidden = true;
     $("downloadBtn").disabled = true;
     $("statBeads").textContent = $("statGrid").textContent = $("statColors").textContent = $("statTime").textContent = "—";
+    updateActions();
+  }
+
+  function updateActions() {
+    const has = !!lastResult;
+    $("exportGlbBtn").disabled = !(has && state.viewMode === "3d");
   }
 
   function drawPreview() {
@@ -118,6 +137,30 @@
   function scheduleGenerate() {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(generate, 120);
+  }
+
+  // ---------- 2D / 3D 视图切换 ----------
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    document.querySelectorAll("#viewToggle .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === mode));
+    const is3d = mode === "3d";
+    $("exportGlbBtn").hidden = !is3d;
+    $("view3dBar").hidden = !is3d;
+    if (is3d) {
+      $("preview").hidden = true;
+      $("view3d").hidden = false;
+      if (!viewer) viewer = new BeadViewer($("view3d"));
+      viewer.setActive(true);
+      viewer.setAutoRotate($("autoRotate").checked);
+      if (lastResult) { viewer.setResult(lastResult, { style: state.style, background: state.background }); $("placeholder").hidden = true; }
+      else { $("placeholder").hidden = false; }
+    } else {
+      if (viewer) viewer.setActive(false);
+      $("view3d").hidden = true;
+      if (lastResult) { $("placeholder").hidden = true; $("preview").hidden = false; drawPreview(); }
+      else { $("preview").hidden = true; $("placeholder").hidden = false; }
+    }
+    updateActions();
   }
 
   // ---------- 素材 / 上传 ----------
@@ -158,16 +201,42 @@
     });
   }
 
-  // ---------- 下载 ----------
+  // ---------- 下载 / 导出 ----------
+  function triggerDownload(href, filename) {
+    const a = document.createElement("a");
+    a.href = href; a.download = filename; a.click();
+  }
+  function baseName() { return `perler-${state.activePreset || "custom"}-d${state.density}-${state.style}`; }
+
   function download() {
+    if (state.viewMode === "3d") {
+      if (!viewer || !lastResult) return;
+      triggerDownload(viewer.snapshotPNG(), baseName() + "-3d.png");
+      return;
+    }
     if (!lastRender) return;
     lastRender.canvas.toBlob((blob) => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `perler-${state.activePreset || "custom"}-d${state.density}-${state.style}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, baseName() + ".png");
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }, "image/png");
+  }
+
+  async function exportGlb() {
+    if (!viewer || !lastResult) return;
+    const btn = $("exportGlbBtn");
+    btn.disabled = true; const old = btn.textContent; btn.textContent = "导出中…";
+    try {
+      const buf = await viewer.exportGLB();
+      const blob = new Blob([buf], { type: "model/gltf-binary" });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, baseName() + ".glb");
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) {
+      alert("GLB 导出失败：" + (e && e.message ? e.message : e));
+    } finally {
+      btn.textContent = old; updateActions();
+    }
   }
 
   // ---------- 初始化 ----------
@@ -180,6 +249,10 @@
     $("clearSil").addEventListener("click", () => { setSlot("silhouette", null, ""); generate(); });
     $("generateBtn").addEventListener("click", generate);
     $("downloadBtn").addEventListener("click", download);
+    $("exportGlbBtn").addEventListener("click", exportGlb);
+    document.querySelectorAll("#viewToggle .seg-btn").forEach((b) => b.addEventListener("click", () => setViewMode(b.dataset.view)));
+    $("resetViewBtn").addEventListener("click", () => viewer && viewer.resetView());
+    $("autoRotate").addEventListener("change", (e) => viewer && viewer.setAutoRotate(e.target.checked));
 
     const density = $("density");
     density.value = state.density;
@@ -200,13 +273,21 @@
       $("thrVal").textContent = state.threshold.toFixed(3);
       scheduleGenerate();
     });
-    window.addEventListener("resize", drawPreview);
+    window.addEventListener("resize", () => { if (state.viewMode === "2d") drawPreview(); });
 
-    // URL 参数（便于分享 / 自动化截图）: ?preset=DeepSeek&density=15&style=metal&background=dark&auto=1
+    // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=dark&view=3d&auto=1
     const q = new URLSearchParams(location.search);
     if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; }
     if (q.get("style")) { state.style = q.get("style"); $("style").value = state.style; }
     if (q.get("background")) { state.background = q.get("background"); $("background").value = state.background; }
+    if (q.get("view") === "3d") autoView3d = true;
+    // 自动化 / 测试钩子
+    window.BeadApp = {
+      get result() { return lastResult; },
+      get viewer() { return viewer; },
+      setViewMode,
+      exportGLB: () => (viewer ? viewer.exportGLB() : Promise.reject(new Error("no viewer"))),
+    };
     updateGridInfo();
     const presetId = q.get("preset");
     if (presetId) {

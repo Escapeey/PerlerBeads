@@ -1,5 +1,7 @@
 # 大型二进制真值（可由 docs/analysis/reference_and_truth.py 重新导出）
 docs/analysis/*.raw
+# 导出的示例模型（可由 test/ui_3d.mjs 重新生成）
+docs/analysis/*.glb
 # 无头测试浏览器 profile
 .chrome-test/
 # 依赖 / 系统
