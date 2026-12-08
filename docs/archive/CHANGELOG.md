@@ -34,7 +34,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `eee044c` | `eee044cfd2e95d98dc821438428848fa1023df7a` | feat: v0.2.0 页面改为奶油乳胶拟物风格（css+fonts+UI+app+测试+截图） |
-| H2 | docs | `待回填` | `待回填` | docs: v0.2.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `8d10074` | `8d1007409de78855b99679d0c55e2460e3220eb2` | docs: v0.2.0 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_theme.mjs` → ALL PASS（浅色默认 oklch 生效、徽章 v0.2.0、`--radius 1rem`/`--neu-raised` 已加载；
