@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.3.1**（左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+当前版本：**v0.3.2**（右下角页脚去掉「变更文档/开发者日志」字样，改为「开发者:d00944037」；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -33,6 +33,14 @@ node tools/serve.mjs 8765
 7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
 URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+
+## 页脚署名（v0.3.2）
+
+需求：**界面右下角不要有「变更文档/开发者日志」等字样，改为「开发者:d00944037」**。
+
+- `index.html`：页脚右侧 `.hint` 文案「变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md」→ **「开发者:d00944037」**；左侧「PerlerBeads + 版本号」保留。
+- 仅改页脚文案（chrome），渲染/算法未改；版本文档/开发者日志仍按回溯纪律维护于 `docs/archive/`（不在界面右下角展示）。
+- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`，含页脚文案断言）。
 
 ## 标题名牌（v0.3.1）
 
@@ -136,7 +144,7 @@ assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
 test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-3-1.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-3-2.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 
