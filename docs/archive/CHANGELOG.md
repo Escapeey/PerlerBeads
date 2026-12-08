@@ -33,7 +33,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `56b9da1` | `56b9da18233f56bd68117915d911953d2fb0b3ae` | feat: v0.3.0 空心/实心豆粒模型可手动切换（render+view3d+UI+app+测试+截图） |
-| H2 | docs | 待回填 | 待回填 | docs: v0.3.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `33a1189` | `33a1189064481376c7f11e7fe41206ac321aeb9d` | docs: v0.3.0 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_model.mjs` → ALL PASS（select 默认实心 / 选项 solid,hollow / 徽章 v0.3.0 / beads=12504；
