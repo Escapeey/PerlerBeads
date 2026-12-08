@@ -64,16 +64,17 @@ await c.send("Page.navigate", { url: SITE + "?preset=DeepSeek&density=12&auto=1"
 await c.waitEvent("Page.loadEventFired");
 await sleep(2500);
 
-// 1) select 存在 + 默认实心 + 徽章 v0.3.0
+// 1) select 存在 + 默认实心 + 徽章版本号一致（与 footer 同源，不硬编码版本）
 const ui = JSON.parse(await evalJSON(`JSON.stringify({
   model: document.getElementById('model') ? document.getElementById('model').value : null,
   options: Array.from(document.getElementById('model').options).map(o => o.value),
   badge: document.getElementById('versionBadge').textContent,
+  footer: document.getElementById('footerVersion').textContent,
   beads: window.BeadApp && window.BeadApp.result ? window.BeadApp.result.selectedCount : 0
 })`));
 check("model select default solid", ui.model === "solid", JSON.stringify(ui));
 check("model options solid/hollow", ui.options.join(",") === "solid,hollow", ui.options.join(","));
-check("version badge v0.3.0", ui.badge === "v0.3.0", ui.badge);
+check("version badge consistent", ui.badge === ui.footer && /^v\d+\.\d+\.\d+$/.test(ui.badge), ui.badge);
 check("beads generated", ui.beads > 0, "beads=" + ui.beads);
 
 // 2) 2D 像素探针：实心中心不透明；空心中心透明（透出背景）、环带不透明

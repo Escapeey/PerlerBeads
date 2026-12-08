@@ -137,12 +137,13 @@ body {
   padding: 10px 20px; background: var(--background);
   border-bottom: 1px solid var(--border); box-shadow: var(--neu-line);
 }
-.brand { display: flex; align-items: baseline; gap: 10px; }
-.brand h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: .2px; }
-.brand .sub { color: var(--muted-foreground); font-size: 12px; }
-.logo {
-  width: 16px; height: 16px; border-radius: 50%; align-self: center;
-  background: radial-gradient(circle at 32% 30%, oklch(0.92 0.06 75), var(--apricot) 58%, oklch(0.5 0.12 45));
+.brand { display: flex; align-items: center; }
+/* 标题名牌：对齐 HoloSticker —— 琥珀 primary 实心凸起名牌（同主按钮语言），
+   前景字 + 拟物小阴影 + 大圆角；无副标题小字、无独立 logo 圆点 */
+.brand h1 {
+  font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .025em;
+  padding: 6px 12px; border-radius: var(--radius-xl);
+  background-color: var(--primary); color: var(--primary-foreground);
   box-shadow: var(--neu-raised-sm);
 }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
@@ -375,5 +376,4 @@ select:focus-visible { outline: none; box-shadow: var(--neu-pressed-sm), 0 0 0 3
   .layout { grid-template-columns: 1fr; }
   .controls { overflow: visible; }
   .canvas-wrap { min-height: 420px; }
-  .brand .sub { display: none; }
 }

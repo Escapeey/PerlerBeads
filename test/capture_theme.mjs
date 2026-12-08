@@ -65,6 +65,7 @@ const themeState = () => evalJSON(`JSON.stringify({
   dark: document.documentElement.classList.contains('dark'),
   stored: localStorage.getItem('perlerbeads-theme'),
   badge: document.getElementById('versionBadge').textContent,
+  footer: document.getElementById('footerVersion').textContent,
   radius: getComputedStyle(document.documentElement).getPropertyValue('--radius').trim(),
   raised: getComputedStyle(document.documentElement).getPropertyValue('--neu-raised').trim().length > 0,
   bg: getComputedStyle(document.body).backgroundColor
@@ -80,7 +81,7 @@ await reload();
 // 1) 浅色默认 + token 已加载
 let s = JSON.parse(await themeState());
 check("light default (no .dark)", s.dark === false, JSON.stringify(s));
-check("version badge v0.2.0", s.badge === "v0.2.0", s.badge);
+check("version badge consistent", s.badge === s.footer && /^v\d+\.\d+\.\d+$/.test(s.badge), s.badge);
 check("neu tokens loaded (--radius 1rem, --neu-raised)", s.radius === "1rem" && s.raised === true, `radius=${s.radius} raised=${s.raised}`);
 check("stored=light", s.stored === "light", s.stored);
 await shot("theme_light.png");

@@ -1,9 +1,9 @@
-# PerlerBeads · 拼豆图生成器
+# PerlerBeads · 拼豆生成器
 
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.3.0**（空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格，对齐 HoloSticker；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+当前版本：**v0.3.1**（左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -33,6 +33,18 @@ node tools/serve.mjs 8765
 7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
 URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+
+## 标题名牌（v0.3.1）
+
+需求：参考 `HoloSticker` 的标题样式，把左上角标题改为「**拼豆生成器**」，去掉「移植自…」副标题小字。
+移植 HoloSticker 的「琥珀凸起名牌」标题语言（与其主按钮同一设计语言）：
+
+- `index.html`：`<h1>` 文本 → **拼豆生成器**（浏览器 `<title>` 同步）；移除 `.sub` 副标题与 `.logo` 圆点（HoloSticker 标题为独立名牌，无图标/小字）。
+- `css/style.css`：`.brand h1` 改为实心名牌——`background-color: var(--primary)` + `color: var(--primary-foreground)`
+  + `box-shadow: var(--neu-raised-sm)`（拟物凸起）+ `border-radius: var(--radius-xl)`（大圆角）+ `padding: 6px 12px` + `font-weight: 600` + `letter-spacing: .025em`；
+  浅色/深色随 token 自动切换。移除 `.sub`/`.logo` 规则及其响应式隐藏规则。
+- 仅改标题外观（chrome），2D/3D 渲染内容与算法（`core.js`）未改。
+- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`）。
 
 ## 空心/实心豆粒模型（v0.3.0）
 
@@ -122,9 +134,9 @@ css/fonts/                                    本地化 Geist Variable woff2（�
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型
+test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-3-0.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-3-1.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 
