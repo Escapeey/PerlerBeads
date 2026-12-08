@@ -5,6 +5,42 @@
 
 ---
 
+## v0.1.2 — 2D/3D 默认背景透明（默认值调整）
+
+- **时间点**：2026-12-08 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-1-2.md`](version/v0-1-2.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「让 3D 和 2D 的默认背景都是透明」，三处默认值统一改 `transparent`：
+  `js/app.js` `state.background`、`index.html` 背景「透明」option 加 `selected`、`js/view3d.js` `this.background`
+  （`scene.background=null` + `clearAlpha 0`，renderer `alpha:true`）。预览区 `.canvas-wrap` 棋盘格透出指示透明，
+  下载 PNG 含 alpha；深灰/浅色仍可选，URL `background=` 覆盖默认。版本 → v0.1.2。算法/渲染未改。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 默认值（2D/交互） | `js/app.js`（`state.background="transparent"` + URL 示例） |
+| 默认值（UI） | `index.html`（透明 option `selected` + v0.1.2 徽章） |
+| 默认值（3D） | `js/view3d.js`（`this.background="transparent"`；`_setBackground` 透明分支既有） |
+| 透明呈现（未改） | `css/style.css`（`.canvas-wrap` 棋盘格） |
+| 测试/留证 | `test/capture_default_bg.mjs`、`docs/analysis/shots/default_bg_{2d,3d}.png` |
+| 说明 | `README.md`（默认透明背景章节） |
+| 算法/渲染（未改） | `js/core.js`、`js/render.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `417bc53` | `417bc5333481a8f45b85f1ac2d100fe91aec1fcf` | fix: v0.1.2 2D/3D 默认背景透明（app+view3d+UI+截图） |
+| H2 | docs | `待回填` | `待回填` | docs: v0.1.2 变更文档 + 开发者日志（回溯点） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H1/H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_default_bg.mjs` → ALL PASS（2D select=transparent；
+> 3D `{"sel":"transparent","viewerBg":"transparent","sceneBg":true}`；两截图均透出棋盘格）；
+> 回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`ui_upload.mjs` → ALL PASS、`ui_3d.mjs` → ALL PASS。
+
+---
+
 ## v0.1.1 — 2D/3D 默认都明亮（观感调整）
 
 - **时间点**：2026-12-08 (+0800)
