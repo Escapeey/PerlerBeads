@@ -5,6 +5,23 @@
 
 ---
 
+## 部署 — 迁移指南（把网站部署到别的主机）
+
+- **时间点**：2026-12-08 16:29 (+0800)
+- **类型**：ops / 部署文档（非站点版本 bump，不改站点代码）
+- **文档（回溯点）**：[`docs/deploy/migrate.md`](../deploy/migrate.md)
+- **改动摘要**：针对「如果要通过别的主机来配置这个网站，该怎么迁移」，新增迁移指南。要点：
+  PerlerBeads 零依赖纯静态（无构建/无后端），迁移 = 取文件 → 静态服务器指向 → 放行端口。
+  ① 取文件：`git clone`（**远端当前 v0.3.1，落后本地 v0.3.2 三个提交**，clone 得旧页脚；要最新需先 push 或拷贝本地）
+  或拷贝文件夹（托管最小 footprint ≈18.5 MB：`index.html`+`css/`+`js/`+`assets/`+`tools/`；`docs/`/`test/`/`.git/` 托管不需要）。
+  ② HoloSticker 拷 `dist/`（29 MB，已构建）即可，无需新主机装 Node；其绝对根路径须挂独立根。
+  ③ nginx 适配新主机 `root`/`include mime.types` 绝对路径 + 端口；含 Windows（局域网）与 Linux/VPS（公网）两套配置。
+  ④ 新主机 IP + 系统防火墙 +（云）安全组放行；curl 验证。⑤ 替代：GitHub Pages/Vercel/Netlify/Cloudflare Pages 静态托管免运维。
+- **遗留 / 风险**：GitHub 远端 v0.3.1 与本地 v0.3.2 不一致（迁移前宜先 push）；Linux 目标注意 `www-data` 读权限与云安全组（常被漏）；
+  局域网访客隔离问题同 `nginx.md`。
+
+---
+
 ## 部署 — nginx 双站点托管（PerlerBeads + HoloSticker，同一 IP 两端口）
 
 - **时间点**：2026-12-08 16:17 (+0800)
