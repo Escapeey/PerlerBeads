@@ -5,6 +5,18 @@
 
 ---
 
+## 部署 — HoloSticker 上线提示词（可复用文档）
+
+- **时间点**：2026-12-08 17:40 (+0800)
+- **类型**：ops / 部署文档（新增可复用提示词，非站点版本 bump，不改渲染代码）
+- **文档（回溯点）**：[`docs/deploy/holosticker-pages-prompt.md`](../deploy/holosticker-pages-prompt.md)
+- **改动摘要**：针对「给我个提示词，我让另一个仓库也上线」。新增整段可复制提示词，供「在 HoloSticker 仓库打开的另一个 Claude Code 会话」把 HoloSticker 挂 Pages（`https://escapeey.cn/HoloSticker/`）并激活根导航页卡片。
+  写前已核实 HoloSticker 现状（**v0.10.6**、`origin/main` 同步、`dist` gitignore 未入库、**无 react-router/客户端路由**、vite 无 base、已有 `ci.yml`/`release.yml`、文档纪律同构）。
+  提示词要点：**首选 GitHub Actions** 构建+发布（dist 不入库、push 即上线）；**base 只在 Pages 构建传 `--base=/HoloSticker/`**（不永久改 vite.config，保 nginx 8081 根托管）；域名护栏（禁碰 `Escapeey.github.io` CNAME/Pages、禁 force-push、禁动 nginx）；Git Data API 激活导航页卡片；凭据（GCM `git credential fill`，不打印 token）/网络（github.com 弱网重试、api.github.com 稳、github.io 大陆阻断用 escapeey.cn）；沿用 HoloSticker 自身回溯纪律 + commit trailer。
+- **遗留 / 风险**：提示词内「已核实事实」为 2026-12-08 快照，HoloSticker 版本/仓库状态变化时需更新；实际上线由另一会话执行，本仓库仅存提示词文档。
+
+---
+
 ## 部署 — 根域名 repurpose：博客下线 → 工具导航页（escapeey.cn）
 
 - **时间点**：2026-12-08 17:16 (+0800)
