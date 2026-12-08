@@ -5,7 +5,7 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.1.1";
+  const VERSION = "v0.1.2";
 
   const PRESETS = [
     { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
@@ -24,7 +24,7 @@ import { BeadViewer } from "./view3d.js";
   const state = {
     original: null, silhouette: null,
     originalLabel: "", silhouetteLabel: "",
-    density: 15, style: "metal", background: "dark",
+    density: 15, style: "metal", background: "transparent",
     threshold: core.DEFAULT_THRESHOLD,
     activePreset: null,
     viewMode: "2d",
@@ -275,7 +275,7 @@ import { BeadViewer } from "./view3d.js";
     });
     window.addEventListener("resize", () => { if (state.viewMode === "2d") drawPreview(); });
 
-    // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=dark&view=3d&auto=1
+    // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1
     const q = new URLSearchParams(location.search);
     if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; }
     if (q.get("style")) { state.style = q.get("style"); $("style").value = state.style; }

@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.1.1**（2D/3D 两种风格默认都明亮；v0.1.0 新增 3D 自由视角 + GLB 导出）
+当前版本：**v0.1.2**（2D/3D 默认背景透明；v0.1.1 两种风格默认都明亮；v0.1.0 新增 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -23,14 +23,14 @@ node tools/serve.mjs 8765
    - 内置素材：点击缩略图一键载入「原图 + 剪影」（`assets/presets/`，8 组）。
    - 用户输入：分别为「原图 / 剪影图」槽位上传本地图片；剪影可清除（= 全铺满）。
 2. **拼豆密度系数**：滑杆 3–40（默认 15，与 Blender 一致）。越大豆粒越密。
-3. **渲染风格**：明亮金属 / 明亮塑料（v0.1.1 起两种风格、2D/3D 默认都明亮全彩）；背景深灰 / 浅色 / 透明。
+3. **渲染风格**：明亮金属 / 明亮塑料（v0.1.1 起两种风格、2D/3D 默认都明亮全彩）；背景深灰 / 浅色 / 透明（**v0.1.2 起默认透明**，预览区透出棋盘格）。
 4. **高级**：剪影阈值（默认等价 Blender 颜色渐变 >0.5）。
 5. 点击「生成拼豆图」，右侧预览；「下载 PNG」导出全分辨率成品。
 6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
    **拖拽旋转 · 滚轮缩放 · 右键平移**自由视角（同 Blender）；可「重置视角 / 自动旋转」，
    「下载 PNG」截取当前视角，「导出 GLB」导出三维模型。
 
-URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=dark&view=3d&auto=1`
+URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1`
 
 ## 3D 自由视角（v0.1.0）
 
@@ -56,6 +56,16 @@ URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&ba
 - 风格选项更名「明亮金属 / 明亮塑料」。算法采样（`js/core.js`）未改，真值验证仍 PASS。
 - 留证：`docs/analysis/shots/bright_{2d,3d}_{metal,plastic}.png`（`node test/capture_bright.mjs`）。
 
+## 默认透明背景（v0.1.2）
+
+需求：2D 与 3D **默认背景透明**。此前默认深灰。现统一为透明：
+
+- `js/app.js` `state.background` 默认 `"transparent"`；`index.html` 背景选项「透明」加 `selected`；
+  `js/view3d.js` `this.background` 默认 `"transparent"`（`scene.background=null` + `clearAlpha 0`）。
+- 透明时预览区 `.canvas-wrap` 的棋盘格透出（2D canvas 透明像素 / 3D WebGL 透明清屏）；下载 PNG 含 alpha 通道。
+- 仍可选深灰 / 浅色；URL `background=dark|light|transparent` 覆盖默认。
+- 留证：`docs/analysis/shots/default_bg_{2d,3d}.png`（`node test/capture_default_bg.mjs`）。
+
 ## 算法（对应 Blender 节点）
 
 | 步骤 | Blender 节点 | 本实现 (`js/core.js`) |
@@ -79,9 +89,9 @@ index.html / css/ / js/{core,render,app,view3d}.js   站点（view3d=3D 自由�
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright}.mjs  算法真值 / 上传 / 3D 端到端 / 明亮观感截图
+test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-1-1.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-1-2.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 

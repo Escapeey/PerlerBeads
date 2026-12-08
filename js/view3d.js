@@ -24,7 +24,7 @@ export class BeadViewer {
     this.container = container;
     this.result = null;
     this.style = "metal";
-    this.background = "dark";
+    this.background = "transparent";
     this.active = false;
     this._raf = 0;
     this._disposed = false;
