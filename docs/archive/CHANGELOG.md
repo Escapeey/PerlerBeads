@@ -5,6 +5,44 @@
 
 ---
 
+## v0.2.0 — 页面改为奶油乳胶拟物风格（对齐 HoloSticker）
+
+- **时间点**：2026-12-08 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-2-0.md`](version/v0-2-0.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「把当前页面的风格改的和 HoloSticker 项目一致」，移植其「奶油乳胶拟物（cream latex neumorphism）」设计语言：
+  暖奶油软表面 + 拟物双阴影（`--neu-raised`/`--neu-pressed`）、琥珀 `primary` + 杏色 `apricot` 强调、`oklch()` 原值 token、
+  `1rem` 大圆角、Geist Variable 字体本地化（`css/fonts/`，离线）、细瘦主题滚动条、暖色 `repeating-conic-gradient` 棋盘格。
+  浅色默认（`:root`）+ 暖可可深色（`.dark`），右上角按钮 / **D** 键切换并持久化（`perlerbeads-theme`）。
+  重写 `css/style.css`（保留全部既有类名与功能布局）；`index.html` 加 `#themeToggle`；`js/app.js` `initTheme/applyTheme` + `paintRange`。
+  版本 → v0.2.0。**仅改页面外观（chrome），2D/3D 渲染内容与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 主题样式（重写） | `css/style.css`（oklch token + 拟物双阴影 + 圆角/字体/滚动条 + 组件拟物化 + 暖棋盘格；保留类名/布局） |
+| 字体（新增/本地化） | `css/fonts/geist-latin-wght-normal.woff2`、`css/fonts/geist-latin-ext-wght-normal.woff2` |
+| 页面/切换按钮 | `index.html`（`#themeToggle` 内联 sun/moon SVG + `.topbar-right` + v0.2.0 徽章） |
+| 交互/主题逻辑 | `js/app.js`（`VERSION="v0.2.0"` + `initTheme/applyTheme` + D 键焦点守卫 + `paintRange`/`--fill`） |
+| 测试/留证 | `test/capture_theme.mjs`、`docs/analysis/shots/theme_{light,dark}.png`（+ 刷新 `site_3d_*`/`site_upload`） |
+| 说明 | `README.md`（奶油乳胶拟物风格章节 + 使用步骤 7 + 目录/测试列表） |
+| 算法/渲染（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `eee044c` | `eee044cfd2e95d98dc821438428848fa1023df7a` | feat: v0.2.0 页面改为奶油乳胶拟物风格（css+fonts+UI+app+测试+截图） |
+| H2 | docs | `待回填` | `待回填` | docs: v0.2.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_theme.mjs` → ALL PASS（浅色默认 oklch 生效、徽章 v0.2.0、`--radius 1rem`/`--neu-raised` 已加载；
+> 点击 → dark + 持久化；D 键 → light；刷新 → dark 持久化；`theme_{light,dark}.png` 目视对齐 HoloSticker）；
+> 回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`ui_upload.mjs` → ALL PASS、`ui_3d.mjs` → ALL PASS（GLB EXT_mesh_gpu_instancing 659,388 字节）。
+
+---
+
 ## v0.1.2 — 2D/3D 默认背景透明（默认值调整）
 
 - **时间点**：2026-12-08 (+0800)
