@@ -5,6 +5,22 @@
 
 ---
 
+## 部署 — GitHub Pages 公网托管（PerlerBeads）
+
+- **时间点**：2026-12-08 16:45 (+0800)
+- **类型**：ops / 部署（非站点版本 bump，不改站点渲染代码）
+- **文档（回溯点）**：[`docs/deploy/github-pages.md`](../deploy/github-pages.md)；新增仓库根 `.nojekyll`
+- **改动摘要**：针对「直接挂在 `https://<user>.github.io/PerlerBeads/`，先不管 HoloSticker」，启用 GitHub Pages：
+  API `POST /repos/Escapeey/PerlerBeads/pages`（`source: main /`，`build_type: legacy`，HTTP 201）；新增 `.nojekyll` 绕过 Jekyll 纯静态服务。
+  **子路径安全已核验**：站点全相对路径（css/js/importmap `./js/vendor`/`assets/presets`/字体 `url(fonts/…)`，URL 参数走 `location.search`），挂 `/PerlerBeads/` 子路径无需改代码。
+- **实际访问地址**：**`https://escapeey.cn/PerlerBeads/`**（HTTP 200）——账号绑定**自定义域名 `escapeey.cn`**（账号级验证域名，无仓库 CNAME 文件；证书 approved，有效期至 2027-02-11）。
+  `https://escapeey.github.io/PerlerBeads/` 在本机（大陆）网络 **000 不可达**（github.io 常被 DNS 污染/阻断），自定义域名规避之。
+- **验证**：启用即 `status: built`；推送 v0.3.2 后重建，首页 `<title>拼豆生成器`、页脚 `footerVersion v0.3.2` + `开发者:d00944037`、`js/app.js`=`application/javascript`、预设图 200。
+- **遗留 / 风险**：`https_enforced:false`（建议 Settings→Pages 勾 Enforce HTTPS）；整仓库 public，Pages 从根服务会公开 `docs/`/`test/`（与 github.com 浏览一致，无额外暴露）；
+  HoloSticker 待上库后挂 Pages 子路径需 `vite build --base=/HoloSticker/`（绝对根路径限制）。
+
+---
+
 ## 部署 — 迁移指南（把网站部署到别的主机）
 
 - **时间点**：2026-12-08 16:29 (+0800)
