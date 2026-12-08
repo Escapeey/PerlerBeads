@@ -5,6 +5,43 @@
 
 ---
 
+## v0.3.1 — 左上角标题改为「拼豆生成器」琥珀凸起名牌（对齐 HoloSticker）
+
+- **时间点**：2026-12-08 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-1.md`](version/v0-3-1.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「参考 HoloSticker 标题样式，修改左上角标题为 拼豆生成器，不要带移植自xx这些小字」，移植 HoloSticker「琥珀凸起名牌」标题语言（同主按钮）：
+  `index.html` h1/`<title>` → **拼豆生成器**，移除 `.sub` 副标题与 `.logo` 圆点；`css/style.css` `.brand h1` 改实心名牌
+  （`bg-primary` + `primary-foreground` 字 + `neu-raised-sm` 凸起 + `radius-xl` 大圆角 + `6px/12px` + `600` + `tracking-wide`），浅/深随 token 自适应；移除 `.sub`/`.logo` 及响应式规则。
+  `app.js` VERSION → v0.3.1。新增 `capture_title.mjs`（名牌文本/样式/token 比对 + 浅深截图）；`capture_model`/`capture_theme` 徽章断言改版本无关（badge===footer）。
+  版本 → v0.3.1（bugfix）。**仅改标题外观，2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面/文案 | `index.html`（h1/title → 拼豆生成器；移除 `.sub`/`.logo`；v0.3.1 徽章） |
+| 标题样式 | `css/style.css`（`.brand` align center + `.brand h1` 琥珀凸起名牌；移除 `.sub`/`.logo` 及响应式规则） |
+| 版本 | `js/app.js`（`VERSION="v0.3.1"`） |
+| 测试/留证 | `test/capture_title.mjs`（新增）、`test/capture_model.mjs`/`capture_theme.mjs`（徽章断言版本无关）、`docs/analysis/shots/title_{light,dark}.png`（+ 刷新 `model_*`/`site_*`/`theme_*`） |
+| 说明 | `README.md`（产品名 + 版本行 + 标题名牌章节 + 测试/文档列表） |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+| 参考来源 | `HoloSticker/src/components/Sidebar.tsx`（标题名牌）、`HoloSticker/src/index.css`（token） |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `316094c` | `316094cc3d26f1144b9235a6fff4f89cd7dd4eaf` | feat: v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌（对齐 HoloSticker，去副标题小字） |
+| H2 | docs | 待回填 | 待回填 | docs: v0.3.1 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_title.mjs` → ALL PASS（h1=拼豆生成器 / `<title>` 同步 / 无 `.sub` / 无 `.logo` / 徽章 v0.3.1===footer；
+> 名牌 bg=`oklch(0.84 0.08 70)`===`--primary`、fg=`oklch(0.4 0.05 55)`===`--primary-foreground`、凸起双阴影、radius=22.4px、weight 600、padding 6px/12px；深色随 token；无页面错误）；
+> 回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`ui_upload.mjs` → ALL PASS、`capture_theme.mjs` → ALL PASS、`ui_3d.mjs` → ALL PASS（GLB 659,388 字节）、`capture_model.mjs` → ALL PASS。
+
+---
+
 ## v0.3.0 — 空心/实心豆粒模型可手动切换
 
 - **时间点**：2026-12-08 (+0800)
