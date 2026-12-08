@@ -5,6 +5,44 @@
 
 ---
 
+## v0.3.0 — 空心/实心豆粒模型可手动切换
+
+- **时间点**：2026-12-08 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-0.md`](version/v0-3-0.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「豆粒需要有空心和实心的两种模型，可以手动切换」，新增「豆粒模型」选择器（实心 / 空心，**默认实心**保持 v0.2.0 观感），2D/3D 同步切换：
+  内孔半径 = 外半径 × `HOLE_RATIO=0.5`（两渲染器一致）。2D（`render.js`）实心=填充圆盘、空心=同心双圆 `ctx.fill("evenodd")` 只填环带（内孔透出**所选背景**），
+  shade sprite 经 `destination-out`（**不透明源 `#000`**）冲净内孔 + 内缘暗环；3D（`view3d.js`）实心=`CylinderGeometry`、空心=`ExtrudeGeometry`（`Shape` 外圆 + `Path` 内孔，`rotateX(-π/2)` 对齐 Y 轴，内壁法线朝内）。
+  实例矩阵/取景/GLB 导出逻辑完全共用（导出空心即空心几何）。`index.html` 加 `#model`；`app.js` `state.model` + 绑定 + 渲染透传 + URL `model=` + `baseName` 追加。
+  版本 → v0.3.0。**算法采样（`core.js`）未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 2D 渲染 | `js/render.js`（`HOLE_RATIO` + `makeShadeSprite(style,d,model)` 冲孔 + `renderBeads` evenodd 环带 + 返回 `model`） |
+| 3D 渲染 | `js/view3d.js`（`HOLE_RATIO` + `this.model` + `setResult` opts.model + `_makeBeadGeometry` 实心圆柱/空心挤出） |
+| 页面/选择器 | `index.html`（`#model` 实心/空心 + v0.3.0 徽章） |
+| 交互/状态 | `js/app.js`（`VERSION="v0.3.0"` + `state.model` + `#model` 绑定 + 渲染透传 + URL `model=` + `baseName` 追加） |
+| 测试/留证 | `test/capture_model.mjs`、`docs/analysis/shots/model_{2d,3d}_{solid,hollow}.png`（+ 刷新 `site_3d_*`/`site_upload`） |
+| 说明 | `README.md`（空心/实心豆粒模型章节 + 使用步骤 3 + URL `model=` + 目录/测试列表） |
+| 算法（未改） | `js/core.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `56b9da1` | `56b9da18233f56bd68117915d911953d2fb0b3ae` | feat: v0.3.0 空心/实心豆粒模型可手动切换（render+view3d+UI+app+测试+截图） |
+| H2 | docs | 待回填 | 待回填 | docs: v0.3.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_model.mjs` → ALL PASS（select 默认实心 / 选项 solid,hollow / 徽章 v0.3.0 / beads=12504；
+> 2D 探针 `solidCenter=255,solidEdge=255,hollowCenter=0,hollowHole=0,hollowEdge=255`——空心内孔/孔内完全透明、环带不透明；
+> 3D 实心 `CylinderGeometry count=196` / 空心 `ExtrudeGeometry count=1560`（1560>196）；URL `?model=hollow` 直达 `sel=hollow,hollowCenter=0`；无页面错误）；
+> 回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`ui_upload.mjs` → ALL PASS、`ui_3d.mjs` → ALL PASS（GLB EXT_mesh_gpu_instancing 659,388 字节）。
+
+---
+
 ## v0.2.0 — 页面改为奶油乳胶拟物风格（对齐 HoloSticker）
 
 - **时间点**：2026-12-08 (+0800)
