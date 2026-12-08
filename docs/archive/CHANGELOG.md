@@ -5,6 +5,39 @@
 
 ---
 
+## v0.1.1 — 2D/3D 默认都明亮（观感调整）
+
+- **时间点**：2026-12-08 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-1-1.md`](version/v0-1-1.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「3D 金属鲜艳/塑料暗淡，2D 相反」统一为明亮全彩。2D 金属去压暗（`dark` 0.35→1.0）+
+  亮金属环高光 sprite；3D 塑料降 clearcoat（0.6→0.2）/环境镜面（0.9→0.7）、半球光 0.35→0.7 增漫反射；
+  风格选项更名「明亮金属/明亮塑料」；版本 → v0.1.1。算法采样未改。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 2D 渲染 | `js/render.js`（`dark=1.0` + 金属 sprite 重写） |
+| 3D 渲染 | `js/view3d.js`（半球光 0.7 + 塑料 clearcoat 0.2 / envMapIntensity 0.7 / roughness 0.4） |
+| UI/版本 | `index.html`（明亮金属选项 + v0.1.1 徽章）、`js/app.js`（VERSION="v0.1.1"） |
+| 测试/留证 | `test/capture_bright.mjs`、`docs/analysis/shots/bright_{2d,3d}_{metal,plastic}.png` |
+| 说明 | `README.md`（明亮观感章节） |
+| 算法（未改） | `js/core.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `a58b343` | `a58b343f58a2bcb85c95d2d8b09146c63768d437` | fix: v0.1.1 2D/3D 默认都明亮（render+view3d+UI+截图） |
+| H2 | docs | `待回填` | `待回填` | docs: v0.1.1 变更文档 + 开发者日志（回溯点） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H1/H2 哈希，闭合回溯链 |
+
+> 验证结论：四组合截图（2D/3D × metal/plastic）均明亮全彩；
+> 回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`ui_upload.mjs` → ALL PASS、`ui_3d.mjs` → ALL PASS。
+
+---
+
 ## v0.1.0 — 3D 自由视角 + GLB 导出
 
 - **时间点**：2026-12-07 21:33 +0800（代码提交）；2026-12-07 21:40 +0800（文档入库）
