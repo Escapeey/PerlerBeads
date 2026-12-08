@@ -32,7 +32,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `417bc53` | `417bc5333481a8f45b85f1ac2d100fe91aec1fcf` | fix: v0.1.2 2D/3D 默认背景透明（app+view3d+UI+截图） |
-| H2 | docs | `待回填` | `待回填` | docs: v0.1.2 变更文档 + 开发者日志（回溯点） |
+| H2 | docs | `ea5fa8d` | `ea5fa8ddc00eef592095bcea4118852a9740c6f1` | docs: v0.1.2 变更文档 + 开发者日志（回溯点） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H1/H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_default_bg.mjs` → ALL PASS（2D select=transparent；
