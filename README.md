@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.1.0**（新增 3D 自由视角 + GLB 导出）
+当前版本：**v0.1.1**（2D/3D 两种风格默认都明亮；v0.1.0 新增 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -23,7 +23,7 @@ node tools/serve.mjs 8765
    - 内置素材：点击缩略图一键载入「原图 + 剪影」（`assets/presets/`，8 组）。
    - 用户输入：分别为「原图 / 剪影图」槽位上传本地图片；剪影可清除（= 全铺满）。
 2. **拼豆密度系数**：滑杆 3–40（默认 15，与 Blender 一致）。越大豆粒越密。
-3. **渲染风格**：金属质感（Blender 同款暗色金属）/ 明亮塑料；背景深灰 / 浅色 / 透明。
+3. **渲染风格**：明亮金属 / 明亮塑料（v0.1.1 起两种风格、2D/3D 默认都明亮全彩）；背景深灰 / 浅色 / 透明。
 4. **高级**：剪影阈值（默认等价 Blender 颜色渐变 >0.5）。
 5. 点击「生成拼豆图」，右侧预览；「下载 PNG」导出全分辨率成品。
 6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
@@ -36,13 +36,25 @@ URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&ba
 
 - **渲染**：`js/view3d.js` 用 `InstancedMesh(CylinderGeometry)` 单 draw call 绘制数万豆粒；
   逐豆颜色经 `instanceColor`（sRGB→线性，与 Blender 采样一致）；`MeshPhysicalMaterial`
-  金属（metalness 1 / roughness 0.5）或塑料（clearcoat）；`RoomEnvironment` IBL + 方向光 + ACES 色调映射。
+  金属（metalness 1 / roughness 0.5）或塑料（metalness 0 / 低 clearcoat，靠漫反射显色）；
+  `RoomEnvironment` IBL + 半球光 + 方向光 + ACES 色调映射。
 - **交互**：`OrbitControls` 自由轨道视角；密度/风格/背景改动实时重建并保留当前视角。
 - **依赖**：Three.js r160 已**本地化**到 `js/vendor/`（含 OrbitControls / RoomEnvironment / GLTFExporter / TextureUtils），
   经 `index.html` 的 importmap 解析，**离线零外部依赖**。
 - **导出 GLB**：`GLTFExporter` 输出 `EXT_mesh_gpu_instancing`（含逐豆 `_COLOR_0`），文件小、几何/位置忠实。
   已验证可在 **Blender 5.2** 导入（实例展开为独立网格）。注意：Blender glTF 导入器当前**不映射逐实例颜色**，
   导入后为默认材质（完整颜色见网站 3D 视图）；如需在 Blender 上色可用几何节点按实例着色。
+
+## 明亮观感（v0.1.1）
+
+需求：2D 与 3D **默认都明亮**。此前 2D 金属被刻意压暗（×0.35，复刻 Blender 暗世界参考图），
+3D 塑料因 clearcoat 白色反光冲淡颜色而偏暗，两者观感相反。现统一为明亮全彩：
+
+- **2D**（`js/render.js`）：金属底色不再压暗（`dark=1.0`），shade 改为「亮金属环高光 + 极轻暗边」，保留立体感。
+- **3D**（`js/view3d.js`）：塑料降 clearcoat（0.6→0.2）与环境镜面（envMapIntensity 0.9→0.7），
+  提高半球光（0.35→0.7）增强漫反射，使底色鲜艳；金属保持明亮反射。
+- 风格选项更名「明亮金属 / 明亮塑料」。算法采样（`js/core.js`）未改，真值验证仍 PASS。
+- 留证：`docs/analysis/shots/bright_{2d,3d}_{metal,plastic}.png`（`node test/capture_bright.mjs`）。
 
 ## 算法（对应 Blender 节点）
 
@@ -67,9 +79,9 @@ index.html / css/ / js/{core,render,app,view3d}.js   站点（view3d=3D 自由�
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d}.mjs           算法真值 / 上传端到端 / 3D 端到端
+test/{validate,ui_upload,ui_3d,capture_bright}.mjs  算法真值 / 上传 / 3D 端到端 / 明亮观感截图
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md, v0-1-0.md     变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-1-1.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 

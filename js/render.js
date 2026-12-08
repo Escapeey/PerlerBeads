@@ -1,8 +1,9 @@
 /*
  * render.js — Canvas 2D 豆粒渲染器。
- * 参考 Blender 渲染观感（EEVEE + AgX + 暗灰世界 + 点光 + Metallic=1/Roughness=0.5）：
- *   metal   风格：暗色金属豆，顶面边缘一圈高光、中心偏暗（对应 reference_top.png）
- *   plastic 风格：明亮塑料豆，全彩 + 左上高光（便于读图）
+ * 观感目标（v0.1.1）：两种风格默认都明亮、全彩，便于读图。
+ *   metal   风格：明亮金属豆，全彩 + 边缘亮金属环高光 + 极轻暗边（立体感）
+ *   plastic 风格：明亮塑料豆，全彩 + 左上高光
+ * 注：早期 metal 曾压暗 ×0.35 以复刻 Blender 暗世界参考图，现按需求改为明亮。
  * 豆粒直径/间距 采用 core.gridSpec().beadFill，与 Blender 实例缩放一致。
  */
 (function (root, factory) {
@@ -26,18 +27,19 @@
     ctx.clearRect(0, 0, c.width, c.height);
 
     if (style === "metal") {
+      // 明亮金属：全彩底 + 亮金属环高光 + 极轻暗边（保留立体感，不再整体压暗）
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-      g.addColorStop(0.0, "rgba(255,255,255,0.06)");
+      g.addColorStop(0.0, "rgba(255,255,255,0.10)");
       g.addColorStop(0.70, "rgba(255,255,255,0.0)");
-      g.addColorStop(0.82, "rgba(255,255,255,0.45)");
-      g.addColorStop(0.90, "rgba(255,255,255,0.10)");
-      g.addColorStop(0.97, "rgba(0,0,0,0.35)");
-      g.addColorStop(1.0, "rgba(0,0,0,0.60)");
+      g.addColorStop(0.85, "rgba(255,255,255,0.50)");
+      g.addColorStop(0.93, "rgba(255,255,255,0.12)");
+      g.addColorStop(0.98, "rgba(0,0,0,0.16)");
+      g.addColorStop(1.0, "rgba(0,0,0,0.26)");
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
       const hx = cx - 0.3 * R, hy = cy - 0.35 * R;
       const s = ctx.createRadialGradient(hx, hy, 0, hx, hy, 0.55 * R);
-      s.addColorStop(0, "rgba(255,255,255,0.22)");
+      s.addColorStop(0, "rgba(255,255,255,0.30)");
       s.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = s;
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
@@ -81,7 +83,7 @@
     const r = (cell * beadFill) / 2;
     const d = r * 2;
     const shade = makeShadeSprite(style, d);
-    const dark = style === "metal" ? 0.35 : 1.0;
+    const dark = 1.0; // 两种风格均全彩明亮（v0.1.1：默认都亮）
     const TAU = Math.PI * 2;
     for (const b of result.beads) {
       const x = (b.i + 0.5) * cell;

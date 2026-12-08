@@ -50,7 +50,7 @@ export class BeadViewer {
     this.scene.environment = this._envRT.texture;
     pmrem.dispose();
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x404048, 0.35);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x404048, 0.7);
     this.scene.add(hemi);
     const key = new THREE.DirectionalLight(0xffffff, 1.1);
     key.position.set(6, 12, 8);
@@ -164,7 +164,8 @@ export class BeadViewer {
     if (this.style === "metal") {
       m.metalness = 1.0; m.roughness = 0.5; m.clearcoat = 0.0; m.envMapIntensity = 1.0;
     } else {
-      m.metalness = 0.0; m.roughness = 0.35; m.clearcoat = 0.6; m.clearcoatRoughness = 0.25; m.envMapIntensity = 0.9;
+      // 明亮塑料（v0.1.1）：降 clearcoat/环境镜面（减少白色反光冲淡颜色），靠漫反射呈现鲜艳底色
+      m.metalness = 0.0; m.roughness = 0.4; m.clearcoat = 0.2; m.clearcoatRoughness = 0.3; m.envMapIntensity = 0.7;
     }
     m.needsUpdate = true;
   }

@@ -5,7 +5,7 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.1.0";
+  const VERSION = "v0.1.1";
 
   const PRESETS = [
     { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
