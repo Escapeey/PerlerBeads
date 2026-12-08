@@ -2,7 +2,8 @@
  * view3d.js — 3D 自由视角拼豆视图（Three.js 实例化圆柱，对齐 Blender《拼豆.blend》）。
  *
  * 与 Blender 对应：
- *   实例化圆柱(拼豆豆)  → InstancedMesh(CylinderGeometry)（单 draw call，支持数十万豆）
+ *   实例化圆柱(拼豆豆)  → InstancedMesh（单 draw call，支持数十万豆）
+ *     实心 solid → CylinderGeometry（闭合圆柱）；空心 hollow → ExtrudeGeometry（圆环截面，真实中空管）
  *   每豆 color 属性     → instanceColor（sRGB→线性，与 Blender 采样一致）
  *   Principled Metallic=1 / Roughness=0.5 → MeshPhysicalMaterial(metalness/roughness)
  *   EEVEE + 世界光 + 点光 → RoomEnvironment IBL + 方向光 + ACES 色调映射
@@ -18,6 +19,8 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 
 const BG = { dark: 0x3f434a, light: 0xf2efe8, transparent: null };
 const DEFAULT_DIR = new THREE.Vector3(0.55, 0.85, 1.0).normalize();
+// 空心豆内孔半径 / 外半径（与 render.js HOLE_RATIO 一致；真实拼豆为中空管）
+const HOLE_RATIO = 0.5;
 
 export class BeadViewer {
   constructor(container) {
@@ -25,6 +28,7 @@ export class BeadViewer {
     this.result = null;
     this.style = "metal";
     this.background = "transparent";
+    this.model = "solid"; // 豆粒模型：solid 实心圆柱 | hollow 空心管（默认实心，保持既有观感）
     this.active = false;
     this._raf = 0;
     this._disposed = false;
@@ -88,6 +92,7 @@ export class BeadViewer {
     this.result = result;
     if (opts.style) this.style = opts.style;
     if (opts.background) this.background = opts.background;
+    if (opts.model) this.model = opts.model === "hollow" ? "hollow" : "solid";
     this._applyStyle();
     this._setBackground();
     this._buildMesh();
@@ -110,8 +115,7 @@ export class BeadViewer {
     const n = beads.length;
     // 自适应分段：豆数越多分段越少，控制顶点总量
     const seg = n <= 20000 ? 32 : n <= 80000 ? 20 : 12;
-    const geo = new THREE.CylinderGeometry(radius, radius, height, seg, 1, false);
-    geo.translate(0, height / 2, 0); // 底面落在 y=0
+    const geo = this._makeBeadGeometry(radius, height, seg);
     const mesh = new THREE.InstancedMesh(geo, this.material, n);
     mesh.frustumCulled = false;
     const d = this._dummy, col = this._color;
@@ -132,6 +136,25 @@ export class BeadViewer {
     this.mesh = mesh;
     this._beadHeight = height;
     this._extent = Math.max((cols - 1) * spacingX, (rows - 1) * spacingY) + radius * 2;
+  }
+
+  // 单颗豆几何：实心=闭合圆柱；空心=圆环截面挤出（外圆+内孔），内壁法线朝内、上下为环面。
+  // 两者底面均落在 y=0、高=height，实例矩阵/取景/导出逻辑完全共用。
+  _makeBeadGeometry(radius, height, seg) {
+    if (this.model === "hollow") {
+      const inner = radius * HOLE_RATIO;
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, radius, 0, Math.PI * 2, false); // 外圆（逆时针）
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, inner, 0, Math.PI * 2, true); // 内孔（顺时针 → 正确内壁法线）
+      shape.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: seg, steps: 1 });
+      geo.rotateX(-Math.PI / 2); // 挤出轴 Z → Y，底面落在 y=0（与实心 translate 对齐）
+      return geo;
+    }
+    const geo = new THREE.CylinderGeometry(radius, radius, height, seg, 1, false);
+    geo.translate(0, height / 2, 0); // 底面落在 y=0
+    return geo;
   }
 
   // ---------- 相机取景 ----------

@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.2.0**（页面改为奶油乳胶拟物风格，对齐 HoloSticker；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+当前版本：**v0.3.0**（空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格，对齐 HoloSticker；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -24,6 +24,7 @@ node tools/serve.mjs 8765
    - 用户输入：分别为「原图 / 剪影图」槽位上传本地图片；剪影可清除（= 全铺满）。
 2. **拼豆密度系数**：滑杆 3–40（默认 15，与 Blender 一致）。越大豆粒越密。
 3. **渲染风格**：明亮金属 / 明亮塑料（v0.1.1 起两种风格、2D/3D 默认都明亮全彩）；背景深灰 / 浅色 / 透明（**v0.1.2 起默认透明**，预览区透出棋盘格）。
+   **豆粒模型**：实心 / 空心（**v0.3.0 起，默认实心**；空心为真实中空管——2D 内孔透出所选背景、3D 为圆环截面挤出，可手动切换）。
 4. **高级**：剪影阈值（默认等价 Blender 颜色渐变 >0.5）。
 5. 点击「生成拼豆图」，右侧预览；「下载 PNG」导出全分辨率成品。
 6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
@@ -31,7 +32,20 @@ node tools/serve.mjs 8765
    「下载 PNG」截取当前视角，「导出 GLB」导出三维模型。
 7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
-URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1`
+URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+
+## 空心/实心豆粒模型（v0.3.0）
+
+需求：**「豆粒需要有空心和实心的两种模型，可以手动切换」**。真实拼豆为中空管，此前 2D/3D 均按实心圆盘/圆柱呈现。
+新增「豆粒模型」选择器（实心 / 空心，**默认实心**以保持既有观感），2D/3D 同步切换，内孔半径 = 外半径 × 0.5（`HOLE_RATIO`，两渲染器一致）：
+
+- **2D**（`js/render.js`）：实心=填充圆盘；空心=同心双圆 + `ctx.fill("evenodd")` 只填环带，**内孔保留所选背景**（深灰/浅色/透明，而非页面棋盘格）。
+  shade sprite 经 `globalCompositeOperation="destination-out"`（**不透明源**）冲净内孔 + 内缘轻暗环增强管壁立体感。
+- **3D**（`js/view3d.js`）：实心=`CylinderGeometry`（闭合圆柱）；空心=`ExtrudeGeometry`（`THREE.Shape` 外圆 + `THREE.Path` 内孔，`rotateX(-π/2)` 对齐 Y 轴），
+  内壁法线朝内、上下为环面，真实中空管。两者底面均落在 y=0、高=直径，实例矩阵/取景/GLB 导出逻辑完全共用（导出空心即空心几何）。
+- **交互**（`js/app.js`）：`state.model` 默认 `"solid"`；`#model` change → 重建；URL `model=solid|hollow` 覆盖；下载文件名追加 `-{model}`。
+- 算法采样（`js/core.js`）未改，真值验证仍 PASS；默认实心，2D/3D 默认观感与 v0.2.0 一致。
+- 留证：`docs/analysis/shots/model_{2d,3d}_{solid,hollow}.png`（`node test/capture_model.mjs`）。
 
 ## 奶油乳胶拟物风格（v0.2.0）
 
@@ -108,9 +122,9 @@ css/fonts/                                    本地化 Geist Variable woff2（�
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题
+test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-2-0.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-3-0.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 

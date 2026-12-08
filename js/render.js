@@ -19,7 +19,10 @@
     transparent: null,
   };
 
-  function makeShadeSprite(style, d) {
+  // 空心豆内孔半径 / 外半径（与 view3d.js HOLE_RATIO 一致；真实拼豆为中空管）
+  const HOLE_RATIO = 0.5;
+
+  function makeShadeSprite(style, d, model) {
     const c = document.createElement("canvas");
     c.width = c.height = Math.max(2, Math.round(d));
     const ctx = c.getContext("2d");
@@ -59,16 +62,32 @@
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.beginPath(); ctx.arc(cx - 0.35 * R, cy - 0.4 * R, 0.16 * R, 0, Math.PI * 2); ctx.fill();
     }
+
+    if (model === "hollow") {
+      // 冲出内孔：sprite 为透明底，destination-out 只移除本 sprite 像素 → 孔透出背景（而非页面棋盘格）
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "#000"; // 不透明源：destination-out 按源 alpha 擦除，须 alpha=1 才能完全冲净内孔
+      ctx.beginPath(); ctx.arc(cx, cy, R * HOLE_RATIO, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 内孔边缘轻暗环（管壁内侧阴影，增强空心立体感），仅落在环带上、不覆盖孔
+      ctx.strokeStyle = "rgba(0,0,0,0.28)";
+      ctx.lineWidth = Math.max(1, R * 0.07);
+      ctx.beginPath(); ctx.arc(cx, cy, R * HOLE_RATIO + ctx.lineWidth / 2, 0, Math.PI * 2); ctx.stroke();
+    }
     return c;
   }
 
   /**
    * 渲染到 offscreen canvas 并返回。
-   * result: BeadCore.generate 的返回值；opts: { style, background, maxPixels }
+   * result: BeadCore.generate 的返回值；opts: { style, background, model, maxPixels }
+   *   model: "solid"（实心圆盘，默认）| "hollow"（空心环，内孔透出背景）
    */
   function renderBeads(result, opts) {
     const style = opts.style || "metal";
     const bgKey = opts.background || "dark";
+    const model = opts.model === "hollow" ? "hollow" : "solid";
+    const hollow = model === "hollow";
     const maxPixels = opts.maxPixels || 24e6;
     const { cols, rows, beadFill } = result.spec;
     let cell = Math.floor(Math.sqrt(maxPixels / (cols * rows)));
@@ -81,18 +100,27 @@
     if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); }
 
     const r = (cell * beadFill) / 2;
+    const inner = r * HOLE_RATIO;
     const d = r * 2;
-    const shade = makeShadeSprite(style, d);
+    const shade = makeShadeSprite(style, d, model);
     const dark = 1.0; // 两种风格均全彩明亮（v0.1.1：默认都亮）
     const TAU = Math.PI * 2;
     for (const b of result.beads) {
       const x = (b.i + 0.5) * cell;
       const y = (rows - 1 - b.j + 0.5) * cell; // j=0 在底部 → 屏幕顶部为 j=rows-1
       ctx.fillStyle = `rgb(${(b.r * dark) | 0},${(b.g * dark) | 0},${(b.b * dark) | 0})`;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      if (hollow) {
+        // 同心双圆 + evenodd → 只填环带，内孔保留背景（深灰/浅色/透明）
+        ctx.arc(x, y, inner, 0, TAU);
+        ctx.fill("evenodd");
+      } else {
+        ctx.fill();
+      }
       ctx.drawImage(shade, x - r, y - r, d, d);
     }
-    return { canvas, cell, width: W, height: H };
+    return { canvas, cell, width: W, height: H, model };
   }
 
   return { BACKGROUNDS, makeShadeSprite, renderBeads };

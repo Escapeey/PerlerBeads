@@ -1,11 +1,11 @@
-/* app.js — 页面交互：双来源图片、密度系数、风格/背景/阈值、2D 预览 / 3D 自由视角、PNG/GLB 导出。 */
+/* app.js — 页面交互：双来源图片、密度系数、风格/背景/豆粒模型(实心/空心)/阈值、2D 预览 / 3D 自由视角、PNG/GLB 导出。 */
 import { BeadViewer } from "./view3d.js";
 
 (function () {
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.2.0";
+  const VERSION = "v0.3.0";
   const THEME_KEY = "perlerbeads-theme";
 
   const PRESETS = [
@@ -25,7 +25,7 @@ import { BeadViewer } from "./view3d.js";
   const state = {
     original: null, silhouette: null,
     originalLabel: "", silhouetteLabel: "",
-    density: 15, style: "metal", background: "transparent",
+    density: 15, style: "metal", background: "transparent", model: "solid",
     threshold: core.DEFAULT_THRESHOLD,
     activePreset: null,
     viewMode: "2d",
@@ -116,7 +116,7 @@ import { BeadViewer } from "./view3d.js";
       density: state.density, threshold: state.threshold,
     });
     lastResult = result;
-    lastRender = render.renderBeads(result, { style: state.style, background: state.background });
+    lastRender = render.renderBeads(result, { style: state.style, background: state.background, model: state.model });
     const ms = (performance.now() - t0).toFixed(0);
     const colors = new Set();
     for (const b of result.beads) colors.add(((b.r | 0) << 16) | ((b.g | 0) << 8) | (b.b | 0));
@@ -128,7 +128,7 @@ import { BeadViewer } from "./view3d.js";
     $("placeholder").hidden = true;
 
     if (state.viewMode === "3d") {
-      if (viewer) viewer.setResult(result, { style: state.style, background: state.background });
+      if (viewer) viewer.setResult(result, { style: state.style, background: state.background, model: state.model });
       $("preview").hidden = true;
     } else {
       $("preview").hidden = false;
@@ -189,7 +189,7 @@ import { BeadViewer } from "./view3d.js";
       if (!viewer) viewer = new BeadViewer($("view3d"));
       viewer.setActive(true);
       viewer.setAutoRotate($("autoRotate").checked);
-      if (lastResult) { viewer.setResult(lastResult, { style: state.style, background: state.background }); $("placeholder").hidden = true; }
+      if (lastResult) { viewer.setResult(lastResult, { style: state.style, background: state.background, model: state.model }); $("placeholder").hidden = true; }
       else { $("placeholder").hidden = false; }
     } else {
       if (viewer) viewer.setActive(false);
@@ -243,7 +243,7 @@ import { BeadViewer } from "./view3d.js";
     const a = document.createElement("a");
     a.href = href; a.download = filename; a.click();
   }
-  function baseName() { return `perler-${state.activePreset || "custom"}-d${state.density}-${state.style}`; }
+  function baseName() { return `perler-${state.activePreset || "custom"}-d${state.density}-${state.style}-${state.model}`; }
 
   function download() {
     if (state.viewMode === "3d") {
@@ -305,6 +305,7 @@ import { BeadViewer } from "./view3d.js";
     });
     $("style").addEventListener("change", (e) => { state.style = e.target.value; scheduleGenerate(); });
     $("background").addEventListener("change", (e) => { state.background = e.target.value; scheduleGenerate(); });
+    $("model").addEventListener("change", (e) => { state.model = e.target.value; scheduleGenerate(); });
     const thr = $("threshold");
     thr.value = state.threshold;
     $("thrVal").textContent = (+state.threshold).toFixed(3);
@@ -317,11 +318,12 @@ import { BeadViewer } from "./view3d.js";
     });
     window.addEventListener("resize", () => { if (state.viewMode === "2d") drawPreview(); });
 
-    // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1
+    // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1
     const q = new URLSearchParams(location.search);
     if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; paintRange(density); }
     if (q.get("style")) { state.style = q.get("style"); $("style").value = state.style; }
     if (q.get("background")) { state.background = q.get("background"); $("background").value = state.background; }
+    if (q.get("model")) { state.model = q.get("model") === "hollow" ? "hollow" : "solid"; $("model").value = state.model; }
     if (q.get("view") === "3d") autoView3d = true;
     // 自动化 / 测试钩子
     window.BeadApp = {
