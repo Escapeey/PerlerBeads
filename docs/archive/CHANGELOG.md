@@ -48,7 +48,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `eade213` | `eade213be4fc9123a321dc2959539f977bc8af2e` | feat: v0.3.2 右下角页脚署名改为「开发者:d00944037」，去掉变更文档/开发者日志字样 |
-| H2 | docs | 待回填 | — | docs: v0.3.2 变更文档 + 开发者日志 + nginx 部署指南（六回溯点齐全） |
+| H2 | docs | `613bb2f` | `613bb2fba9f5c1bc98a8a25d3053702593e1ab72` | docs: v0.3.2 变更文档 + 开发者日志 + nginx 部署指南（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_title.mjs` → ALL PASS（footer hint=「开发者:d00944037」、整页脚无「变更文档/开发者日志」、徽章 v0.3.2===footer；
