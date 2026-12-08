@@ -5,7 +5,8 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.1.2";
+  const VERSION = "v0.2.0";
+  const THEME_KEY = "perlerbeads-theme";
 
   const PRESETS = [
     { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
@@ -34,6 +35,42 @@ import { BeadViewer } from "./view3d.js";
   let viewer = null;
   let debounceTimer = null;
   let autoView3d = false;
+
+  // ---------- 主题（奶油乳胶浅色 / 暖可可深色，对齐 HoloSticker） ----------
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle("dark", !!dark);
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) { /* 隐私模式忽略 */ }
+    const btn = $("themeToggle");
+    if (btn) btn.setAttribute("aria-pressed", String(!!dark));
+  }
+  function initTheme() {
+    let stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) { /* ignore */ }
+    const dark = stored
+      ? stored === "dark"
+      : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    applyTheme(dark);
+    const btn = $("themeToggle");
+    if (btn) btn.addEventListener("click", () => applyTheme(!document.documentElement.classList.contains("dark")));
+    // "D" 快捷键：忽略修饰键/重复，且焦点在表单控件上时不拦截
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const t = e.target;
+      if (t && t.closest && t.closest("input, textarea, select, button, [role=menu], [role=listbox], [contenteditable]")) return;
+      if (e.key && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        applyTheme(!document.documentElement.classList.contains("dark"));
+      }
+    });
+  }
+
+  // 滑杆 primary 填充百分比（写入 --fill，供 CSS 轨道渐变；对齐 HoloSticker slider range）
+  function paintRange(el) {
+    if (!el) return;
+    const min = +el.min || 0, max = +el.max || 100, val = +el.value;
+    const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    el.style.setProperty("--fill", pct.toFixed(2) + "%");
+  }
 
   // ---------- 图片加载 ----------
   function loadImage(src) {
@@ -243,6 +280,7 @@ import { BeadViewer } from "./view3d.js";
   function init() {
     $("versionBadge").textContent = VERSION;
     $("footerVersion").textContent = VERSION;
+    initTheme();
     buildPresets();
     bindUpload("origFile", "original");
     bindUpload("silFile", "silhouette");
@@ -257,9 +295,11 @@ import { BeadViewer } from "./view3d.js";
     const density = $("density");
     density.value = state.density;
     $("densityVal").textContent = state.density;
+    paintRange(density);
     density.addEventListener("input", () => {
       state.density = +density.value;
       $("densityVal").textContent = state.density;
+      paintRange(density);
       updateGridInfo();
       scheduleGenerate();
     });
@@ -268,16 +308,18 @@ import { BeadViewer } from "./view3d.js";
     const thr = $("threshold");
     thr.value = state.threshold;
     $("thrVal").textContent = (+state.threshold).toFixed(3);
+    paintRange(thr);
     thr.addEventListener("input", () => {
       state.threshold = +thr.value;
       $("thrVal").textContent = state.threshold.toFixed(3);
+      paintRange(thr);
       scheduleGenerate();
     });
     window.addEventListener("resize", () => { if (state.viewMode === "2d") drawPreview(); });
 
     // URL 参数（分享 / 自动化）: ?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1
     const q = new URLSearchParams(location.search);
-    if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; }
+    if (q.get("density")) { state.density = Math.min(40, Math.max(3, +q.get("density") || 15)); density.value = state.density; $("densityVal").textContent = state.density; paintRange(density); }
     if (q.get("style")) { state.style = q.get("style"); $("style").value = state.style; }
     if (q.get("background")) { state.background = q.get("background"); $("background").value = state.background; }
     if (q.get("view") === "3d") autoView3d = true;

@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.1.2**（2D/3D 默认背景透明；v0.1.1 两种风格默认都明亮；v0.1.0 新增 3D 自由视角 + GLB 导出）
+当前版本：**v0.2.0**（页面改为奶油乳胶拟物风格，对齐 HoloSticker；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -29,8 +29,26 @@ node tools/serve.mjs 8765
 6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
    **拖拽旋转 · 滚轮缩放 · 右键平移**自由视角（同 Blender）；可「重置视角 / 自动旋转」，
    「下载 PNG」截取当前视角，「导出 GLB」导出三维模型。
+7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
 URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&view=3d&auto=1`
+
+## 奶油乳胶拟物风格（v0.2.0）
+
+需求：把页面风格改得与 `HoloSticker` 项目一致。移植其「奶油乳胶拟物（cream latex neumorphism）」设计语言，
+**仅改页面外观（chrome），不改 2D/3D 渲染内容**（`render.js` / `view3d.js` 的场景色与算法保持不变）：
+
+- **配色**：暖奶油单一软表面，琥珀 `primary` + 杏色 `apricot` 强调；颜色用 `oklch()` 原值，与 HoloSticker 逐 token 一致。
+  浅色默认（`:root`）+ 暖可可深色（`.dark`），同几何、高光更暗。
+- **拟物双阴影**：光从左上来——`--neu-raised`（凸起）/ `--neu-pressed`（凹陷）及 `-sm` 变体；
+  软表面 `linear-gradient(145deg, --neu-hi, --neu-lo)`。按钮/面板/预设/统计胶囊静置凸起、按下凹陷；
+  上传槽位/分段切换容器/滑杆轨道/选择器为凹陷 well，选中项凸起（杏色）。
+- **字体**：Geist Variable 拉丁 + 拉丁扩展 woff2 **本地化**到 `css/fonts/`（离线，约 45KB）；中文回退系统字体（同 HoloSticker）。
+- **圆角 / 滚动条**：`--radius: 1rem` 大圆角 scale；细瘦主题滚动条（`scrollbar-color`/`::-webkit-scrollbar`）。
+- **预览棋盘格**：`.canvas-wrap` 暖色 `repeating-conic-gradient`（浅/深各一套）+ 凹陷 `--neu-pressed`，透明背景透出。
+- **主题切换**：`js/app.js` `initTheme()` 从 localStorage `perlerbeads-theme` ?? `prefers-color-scheme` 初始化，
+  按钮点击 / **D** 键切换并持久化（焦点守卫：input/textarea/select/button 等不拦截）。
+- 留证：`docs/analysis/shots/theme_{light,dark}.png`（`node test/capture_theme.mjs`）。
 
 ## 3D 自由视角（v0.1.0）
 
@@ -86,12 +104,13 @@ GLB 入 Blender：`blender -b --python docs/analysis/verify_glb.py -- docs/analy
 
 ```
 index.html / css/ / js/{core,render,app,view3d}.js   站点（view3d=3D 自由视角）
+css/fonts/                                    本地化 Geist Variable woff2（离线，拟物主题字体）
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景
+test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-1-2.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-2-0.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 
