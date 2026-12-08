@@ -33,7 +33,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `316094c` | `316094cc3d26f1144b9235a6fff4f89cd7dd4eaf` | feat: v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌（对齐 HoloSticker，去副标题小字） |
-| H2 | docs | 待回填 | 待回填 | docs: v0.3.1 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `d5929b4` | `d5929b41c14e7c2836608e593bf9626b4265fc8d` | docs: v0.3.1 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_title.mjs` → ALL PASS（h1=拼豆生成器 / `<title>` 同步 / 无 `.sub` / 无 `.logo` / 徽章 v0.3.1===footer；
