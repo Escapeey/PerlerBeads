@@ -5,6 +5,58 @@
 
 ---
 
+## 部署 — nginx 双站点托管（PerlerBeads + HoloSticker，同一 IP 两端口）
+
+- **时间点**：2026-12-08 16:17 (+0800)
+- **类型**：ops / 部署（非站点版本 bump，不改站点代码）
+- **文档（回溯点）**：[`docs/deploy/nginx.md`](../deploy/nginx.md) + 配置副本 [`docs/deploy/nginx-sites.conf`](../deploy/nginx-sites.conf)
+- **改动摘要**：针对「通过 nginx 托管分配一个 IP，让其他人能打开，这 IP 下挂载当前项目 + HoloSticker 两个页面」，
+  下载 nginx **1.30.8（stable，Windows）** 至 `C:/Users/d00944037/nginx/nginx-1.30.8/`，写 `conf/sites.conf`：
+  监听 `0.0.0.0:8080`（root = PerlerBeads 仓库根）/ `0.0.0.0:8081`（root = HoloSticker `dist`），各占一个端口根目录
+  （HoloSticker dist 用绝对根路径，须挂根；PerlerBeads 相对路径）。`location ~ /\.` deny 隐藏文件；补 `mjs` MIME。
+- **访问地址**：`http://7.247.251.30:8080/`（拼豆生成器）、`http://7.247.251.30:8081/`（HoloSticker）。本机 IP `7.247.251.30`（掩码 255.255.254.0，网络 Huawei-Guest）。
+- **验证（本机）**：8080 → `<title>拼豆生成器`、页脚 `开发者:d00944037`、`js/app.js`=`application/javascript`；8081 → `<title>Holosticker`、`assets/*.css`=`text/css`、`assets/*.js`=`application/javascript`；LAN IP 两端口均 HTTP 200。
+- **遗留 / 风险**：**他人访问需管理员放行防火墙入站 8080/8081**（当前会话非管理员，`netsh` 报「需要提升」；放行命令见部署文档）；
+  当前网络 `Huawei-Guest`（公用配置文件）**可能客户端隔离**，放行后他人仍可能打不开，需换允许互访的网络或内网穿透/公网部署。
+
+---
+
+## v0.3.2 — 右下角页脚署名改为「开发者:d00944037」（去掉变更文档/开发者日志字样）
+
+- **时间点**：2026-12-08 16:17 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-2.md`](version/v0-3-2.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「界面右下角不要有变更文档和开发者日志等字样，右下角字样改为 开发者:d00944037」，
+  `index.html` 页脚右侧 `.hint`「变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md」→ **「开发者:d00944037」**（左侧 PerlerBeads+版本保留）；
+  `app.js` VERSION → v0.3.2。`capture_title.mjs` 新增页脚文案断言（hint===「开发者:d00944037」、整页脚无「变更文档/开发者日志」）+ 徽章断言 v0.3.2。
+  版本 → v0.3.2（bugfix）。**仅改页脚文案（chrome），2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面/文案 | `index.html`（页脚 `.hint` → 开发者:d00944037；v0.3.2 徽章/footer） |
+| 版本 | `js/app.js`（`VERSION="v0.3.2"`） |
+| 样式（未改） | `css/style.css`（`.foot`/`.hint` 沿用，署名自动居右） |
+| 测试/留证 | `test/capture_title.mjs`（页脚文案断言 + 徽章 v0.3.2）、`docs/analysis/shots/title_{light,dark}.png`、`theme_{light,dark}.png` |
+| 说明 | `README.md`（版本行 + 页脚署名章节 + 文档列表） |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+| 部署（同日 ops） | `docs/deploy/nginx.md`、`docs/deploy/nginx-sites.conf` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `eade213` | `eade213be4fc9123a321dc2959539f977bc8af2e` | feat: v0.3.2 右下角页脚署名改为「开发者:d00944037」，去掉变更文档/开发者日志字样 |
+| H2 | docs | 待回填 | — | docs: v0.3.2 变更文档 + 开发者日志 + nginx 部署指南（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_title.mjs` → ALL PASS（footer hint=「开发者:d00944037」、整页脚无「变更文档/开发者日志」、徽章 v0.3.2===footer；
+> h1=拼豆生成器 / 名牌 token 比对浅深仍全过 / 无页面错误）；回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）、`capture_theme.mjs` → ALL PASS（徽章版本无关 v0.3.2 一致）。
+> `capture_model`/`ui_3d`/`ui_upload` 本次未重跑（页脚文案 chrome 改动，渲染零变更，沿用 v0.3.1 回归结论）。
+
+---
+
 ## v0.3.1 — 左上角标题改为「拼豆生成器」琥珀凸起名牌（对齐 HoloSticker）
 
 - **时间点**：2026-12-08 (+0800)
