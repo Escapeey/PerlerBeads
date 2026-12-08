@@ -5,6 +5,23 @@
 
 ---
 
+## 部署 — 根域名 repurpose：博客下线 → 工具导航页（escapeey.cn）
+
+- **时间点**：2026-12-08 17:16 (+0800)
+- **类型**：ops / 部署（改用户级 Pages 仓库 `Escapeey/Escapeey.github.io`，非 PerlerBeads 站点版本 bump）
+- **文档（回溯点）**：[`docs/deploy/github-pages.md`](../deploy/github-pages.md)「根域名 repurpose」节；导航页参考副本 [`docs/deploy/site-root-index.html`](../deploy/site-root-index.html)
+- **改动摘要**：针对「把 `https://escapeey.cn/` 博客下线，域名以后用来做生成器工具」。
+  `escapeey.cn` 由用户级 Pages 仓库 `Escapeey.github.io` 的 `CNAME` 持有（apex），工具站 `escapeey.cn/PerlerBeads/` 依赖它 → **保留 Pages+CNAME，只换根目录内容**。
+  经 Git Data API（避免 35MB clone 弱网重置）：复用 `CNAME` blob `8d43c66` + 新建 landing `index.html` blob `d390e27` + 空 `.nojekyll`，新 tree `f53bd68`（仅 3 文件），
+  commit **`873e4d52af53236652a79bb24180a9e1ed7ffb1f`**（parent `2551cb9`，博客全文件移除但 git 历史保留可恢复），`PATCH refs/heads/main`。
+  导航页＝奶油乳胶拟物（同族 oklch），卡片 PerlerBeads（已上线，→ `./PerlerBeads/`）/ HoloSticker（即将上线），页脚 `开发者:d00944037`。
+- **验证**：`https://escapeey.cn/` → 200 `<title>Escapeey · 生成器工具`（博客下线）；旧博客路径 `/post/ /archives/ /sw.js /atom.xml` → 404；
+  `https://escapeey.cn/PerlerBeads/` 仍 `footerVersion v0.3.2`、`js/app.js`=`application/javascript` 200；Pages `cname: escapeey.cn` 不变。
+- **遗留 / 风险**：旧博客 PWA `sw.js` 已移除，曾访问博客的浏览器旧 Service Worker 可能短暂缓存博客（待更新即恢复，必要时放自卸载 sw.js）；
+  恢复博客＝`Escapeey.github.io` `git reset --hard 2551cb9`（域名/CNAME 未动）；HoloSticker 上库后导航页卡片转「已上线」并补 `./HoloSticker/` 链接。
+
+---
+
 ## 部署 — GitHub Pages 公网托管（PerlerBeads）
 
 - **时间点**：2026-12-08 16:45 (+0800)
