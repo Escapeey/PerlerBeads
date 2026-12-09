@@ -31,7 +31,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `59909fd` | `59909fdc90952b509a62b979398c61285542705b` | feat: v0.3.3 左上角新增「返回主页」图标按钮（相对 ../ 链接工具导航页） |
-| H2 | docs | 待回填 | — | docs: v0.3.3 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `3e8edfa` | `3e8edfad0368a2b8e2d5fb579f39ede72a0df24a` | docs: v0.3.3 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_title.mjs` → ALL PASS（home-link href="../"、aria-label「返回主页」、含图标、位于 h1 前、拟物凸起、圆角；徽章 v0.3.3===footer；h1=拼豆生成器 / 名牌 token 比对浅深仍全过 / 页脚署名 / 无页面错误）；回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）。
