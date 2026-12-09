@@ -1,182 +1,225 @@
-# PerlerBeads · 拼豆生成器
+# 拼豆生成器 · PerlerBeads
 
-输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
-算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
+给它一张图和一张剪影，它在浏览器里把图片变成一颗颗拼豆：2D 预览、3D 自由视角，导出 PNG 或能在 Blender 里打开的 GLB。
 
-当前版本：**v0.3.4**（内置素材缩略图顶部对齐取景，露出人物头部；页脚署名改为「开发者:Veyr」；v0.3.3 左上角标题左侧新增「返回主页」图标按钮，相对 `../` 链接到工具导航页 `escapeey.cn/`，子路径安全；v0.3.2 右下角页脚去掉「变更文档/开发者日志」字样；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+## 1. 这是什么
 
-## 运行
+**功能**
 
-零依赖、纯前端。任选其一：
+- 输入「原图 + 剪影图」，按拼豆密度系数生成豆粒网格，每颗豆取原图对应位置的颜色。
+- 8 组内置素材一键载入；也可以分别上传自己的原图和剪影，剪影可以清除（等于整张铺满）。
+- 两种渲染风格（明亮金属 / 明亮塑料）、三种背景（深灰 / 浅色 / 透明，默认透明）、两种豆粒模型（实心 / 空心）。
+- 2D 预览直接下载全分辨率 PNG；3D 视图可拖拽旋转、滚轮缩放、右键平移，下载当前视角 PNG 或导出 GLB。
+- 浅色 / 深色主题，右上角按钮或按 `D` 切换。
 
-```bash
-# 方式 A：自带静态服务器（推荐）
-node tools/serve.mjs 8765
-# 打开 http://localhost:8765
+**目的**
 
-# 方式 B：任意静态服务器 / 直接双击 index.html（内置素材需经 http 加载，推荐方式 A）
+把 Blender 工程《拼豆.blend》里的几何节点管线原样搬到网页上：同一套算法，浏览器里实时出结果，并能导出回 Blender 继续做。算法部分与 Blender 节点评估的真值逐豆比对过。
+
+**架构**
+
+```
+原图 + 剪影
+     │
+     ▼
+js/core.js        纯函数算法：网格规格 → 逐豆采样颜色 → 剪影筛选
+     │  { spec, beads[] }
+     ├───────────────────┐
+     ▼                   ▼
+js/render.js        js/view3d.js        两个渲染器共用同一份数据
+Canvas 2D           Three.js InstancedMesh
+     │                   │
+     ▼                   ▼
+PNG                 PNG 截图 / GLB
+
+js/app.js          状态、事件、导出、主题（不参与计算）
 ```
 
-## 使用
+没有构建步骤，没有后端。Three.js r160 和字体都已放进仓库，离线可用。
 
-1. **图片来源**（两种）：
-   - 内置素材：点击缩略图一键载入「原图 + 剪影」（`assets/presets/`，8 组）。
-   - 用户输入：分别为「原图 / 剪影图」槽位上传本地图片；剪影可清除（= 全铺满）。
-2. **拼豆密度系数**：滑杆 3–40（默认 15，与 Blender 一致）。越大豆粒越密。
-3. **渲染风格**：明亮金属 / 明亮塑料（v0.1.1 起两种风格、2D/3D 默认都明亮全彩）；背景深灰 / 浅色 / 透明（**v0.1.2 起默认透明**，预览区透出棋盘格）。
-   **豆粒模型**：实心 / 空心（**v0.3.0 起，默认实心**；空心为真实中空管——2D 内孔透出所选背景、3D 为圆环截面挤出，可手动切换）。
-4. **高级**：剪影阈值（默认等价 Blender 颜色渐变 >0.5）。
-5. 点击「生成拼豆图」，右侧预览；「下载 PNG」导出全分辨率成品。
-6. **3D 视图**：右上角切换「2D 预览 / 3D 视图」。3D 下用 Three.js 实例化圆柱重现 Blender 拼豆，
-   **拖拽旋转 · 滚轮缩放 · 右键平移**自由视角（同 Blender）；可「重置视角 / 自动旋转」，
-   「下载 PNG」截取当前视角，「导出 GLB」导出三维模型。
-7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
+## 2. 在线体验
 
-URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+- 线上：<https://escapeey.cn/PerlerBeads/>
+- 本地：`node tools/serve.mjs 8765`，然后打开 <http://localhost:8765>。零依赖，只要 Node。页面用了 ES 模块，需要经 http 访问，不能直接双击 `index.html`。
+- 分享参数：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d`
 
-## 缩略图取景 + 页脚署名（v0.3.4）
+## 3. 三步上手
 
-需求：**「参考 HoloSticker 的预览图，调整一下预览图人物的显示，让人物的头显示出来」** + **「把开发者改为 Veyr」**。
-此前内置素材缩略图为方形 `object-fit: cover` 且居中裁切，8 张竖幅立绘的头部全被裁掉。按 HoloSticker v0.10.5 / v0.10.6 的做法修正：
+1. **选图**：点一个内置素材，或给「原图」「剪影图」两个槽位各传一张图。
+2. **调参与生成**：拖「拼豆密度系数」（3–40，默认 15），选风格、背景、豆粒模型；参数一改右侧就重新出图。
+3. **导出**：2D 下点「下载 PNG」；切到「3D 视图」后可以下载当前视角 PNG，或点「导出 GLB」。
 
-- `css/style.css`：`.preset img` 加 `object-position: top`，溢出方框时保留图片上部（头部）。
-- `js/app.js`：`PRESETS` 新增可选 `thumbPos`；哈基米 `50% 65%`（猫头在图片中下部，对准主体而非上方场景）。千问在本仓库素材下帽顶已贴近图片顶部，无需覆盖。
-  `VERSION` → v0.3.4。
-- `index.html`：页脚右侧 `.hint` → 「开发者:Veyr」；徽章 / footer 版本 → v0.3.4。
-- 只改预览取景与文案：缩略图与载入的原图共用同一素材，点击载入与生成结果不变；2D/3D 渲染与算法（`core.js`/`render.js`/`view3d.js`）未改。
-- `docs/deploy/site-root-index.html`（导航页参考副本）同步线上 `escapeey.cn/`：名称「灵感工坊」、卡片「全息贴纸生成器」、页脚「开发者:Veyr」。
-- 留证：`docs/analysis/shots/preset_thumbs_{light,dark}.png`（`node test/capture_thumbs.mjs`）。
+## 4. 动手任务（建议按顺序）
 
-## 返回主页按钮（v0.3.3）
+### a. 任务 A：加一个内置素材
 
-需求：**「给这个网站加一个能回到主页面的按钮」**。主页＝工具导航页（`https://escapeey.cn/`，PerlerBeads 挂在其子路径 `/PerlerBeads/`）。
-在左上角标题名牌左侧新增一枚拟物图标按钮（房子图标），点击返回导航页：
+把 `我的图.jpg` 和 `我的图剪影.png` 放进 `assets/presets/`，在 `js/app.js` 的 `PRESETS` 里加一行：
 
-- `index.html`：`.brand` 内 `<h1>` 之前加 `<a class="home-link" href="../" title="返回主页（工具导航）" aria-label="返回主页">`，内嵌 lucide 风格房子 SVG（`aria-hidden`）。
-- **相对 `../` 子路径安全**：站点挂 `/PerlerBeads/` 时 `../` → `escapeey.cn/`（导航页）；与全站相对路径策略一致，无需硬编码域名。
-  本地 / nginx 根托管时 `../` 退化到自身或父目录（可接受，非目标部署形态）。
-- `css/style.css`：`.brand` 加 `gap:10px`；新增 `.home-link`（32×32 拟物凸起图标按钮，镜像 `.theme-toggle`：`neu-raised-sm` 静置凸起、`:active` `neu-pressed-sm` 凹陷、`:hover` 杏色、`text-decoration:none`、SVG 16×16）。
-- `js/app.js`：`VERSION` → v0.3.3（徽章 / footer 由既有逻辑写入）。
-- 仅改导航 chrome，2D/3D 渲染与算法（`core.js`/`render.js`/`view3d.js`）未改。
-- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`，含 home-link href/aria-label/图标/位置/凸起断言）。
+```js
+{ id: "Mine", name: "我的图", original: "我的图.jpg", silhouette: "我的图剪影.png" },
+```
 
-## 页脚署名（v0.3.2）
+刷新页面，缩略图出现在「图片来源」网格里，点击即可载入。如果主体偏下、头部被裁掉，给这一行加 `thumbPos: "50% 40%"`（纵向百分比，0% 是顶部对齐）。
 
-需求：**界面右下角不要有「变更文档/开发者日志」等字样，改为「开发者:d00944037」**。
+### b. 任务 B：把空心豆的内孔改大
 
-- `index.html`：页脚右侧 `.hint` 文案「变更文档 docs/archive/version/ · 开发者日志 docs/archive/CHANGELOG.md」→ **「开发者:d00944037」**；左侧「PerlerBeads + 版本号」保留。
-- 仅改页脚文案（chrome），渲染/算法未改；版本文档/开发者日志仍按回溯纪律维护于 `docs/archive/`（不在界面右下角展示）。
-- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`，含页脚文案断言）。
+`js/render.js` 和 `js/view3d.js` 各有一个 `HOLE_RATIO = 0.5`（内孔半径 / 外半径）。改成 `0.6`，切到「空心」，2D 和 3D 的内孔都会变大。
 
-## 标题名牌（v0.3.1）
+两处必须一致，否则同一个模型在 2D 和 3D 下长得不一样。
 
-需求：参考 `HoloSticker` 的标题样式，把左上角标题改为「**拼豆生成器**」，去掉「移植自…」副标题小字。
-移植 HoloSticker 的「琥珀凸起名牌」标题语言（与其主按钮同一设计语言）：
+### c. 任务 C：加一种渲染风格
 
-- `index.html`：`<h1>` 文本 → **拼豆生成器**（浏览器 `<title>` 同步）；移除 `.sub` 副标题与 `.logo` 圆点（HoloSticker 标题为独立名牌，无图标/小字）。
-- `css/style.css`：`.brand h1` 改为实心名牌——`background-color: var(--primary)` + `color: var(--primary-foreground)`
-  + `box-shadow: var(--neu-raised-sm)`（拟物凸起）+ `border-radius: var(--radius-xl)`（大圆角）+ `padding: 6px 12px` + `font-weight: 600` + `letter-spacing: .025em`；
-  浅色/深色随 token 自动切换。移除 `.sub`/`.logo` 规则及其响应式隐藏规则。
-- 仅改标题外观（chrome），2D/3D 渲染内容与算法（`core.js`）未改。
-- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`）。
+以「哑光」为例，要改三处：
 
-## 空心/实心豆粒模型（v0.3.0）
+- `index.html`：`<select id="style">` 里加 `<option value="matte">哑光</option>`。
+- `js/render.js`：`makeShadeSprite` 里给 `matte` 加一个分支（现有 `metal` / `plastic` 两条）。
+- `js/view3d.js`：`_applyStyle` 里给 `matte` 设一组材质参数（现有两组）。
 
-需求：**「豆粒需要有空心和实心的两种模型，可以手动切换」**。真实拼豆为中空管，此前 2D/3D 均按实心圆盘/圆柱呈现。
-新增「豆粒模型」选择器（实心 / 空心，**默认实心**以保持既有观感），2D/3D 同步切换，内孔半径 = 外半径 × 0.5（`HOLE_RATIO`，两渲染器一致）：
+验证：切到「哑光」，2D 和 3D 观感一致，下载的文件名带 `-matte`。
 
-- **2D**（`js/render.js`）：实心=填充圆盘；空心=同心双圆 + `ctx.fill("evenodd")` 只填环带，**内孔保留所选背景**（深灰/浅色/透明，而非页面棋盘格）。
-  shade sprite 经 `globalCompositeOperation="destination-out"`（**不透明源**）冲净内孔 + 内缘轻暗环增强管壁立体感。
-- **3D**（`js/view3d.js`）：实心=`CylinderGeometry`（闭合圆柱）；空心=`ExtrudeGeometry`（`THREE.Shape` 外圆 + `THREE.Path` 内孔，`rotateX(-π/2)` 对齐 Y 轴），
-  内壁法线朝内、上下为环面，真实中空管。两者底面均落在 y=0、高=直径，实例矩阵/取景/GLB 导出逻辑完全共用（导出空心即空心几何）。
-- **交互**（`js/app.js`）：`state.model` 默认 `"solid"`；`#model` change → 重建；URL `model=solid|hollow` 覆盖；下载文件名追加 `-{model}`。
-- 算法采样（`js/core.js`）未改，真值验证仍 PASS；默认实心，2D/3D 默认观感与 v0.2.0 一致。
-- 留证：`docs/analysis/shots/model_{2d,3d}_{solid,hollow}.png`（`node test/capture_model.mjs`）。
+## 5. 实现原理
 
-## 奶油乳胶拟物风格（v0.2.0）
+**算法**（`js/core.js`，对应 Blender 节点链路）
 
-需求：把页面风格改得与 `HoloSticker` 项目一致。移植其「奶油乳胶拟物（cream latex neumorphism）」设计语言，
-**仅改页面外观（chrome），不改 2D/3D 渲染内容**（`render.js` / `view3d.js` 的场景色与算法保持不变）：
+1. 网格规格：宽高比 `aspect = H / W`；列数 `cols = trunc(密度 × 10)`，行数 `rows = trunc(密度 × 10 × aspect)`，沿用 Blender 浮点转整数的截断。
+2. 每豆颜色：在网格点上对原图做双线性采样（对应图像纹理节点的 Linear 插值）。
+3. 剪影筛选：对剪影图同一位置采样，取 RGB 平均亮度，大于阈值才放豆。默认阈值 `0.5545`，由 Blender 颜色渐变的黑停位置 `0.1091` 推出（渐变输出 > 0.5 等价于亮度 > 0.5 × (1 + 0.1091)）。
+4. 豆粒大小：直径 / 间距 `= 1 − 1 / (10 × 密度)`。
 
-- **配色**：暖奶油单一软表面，琥珀 `primary` + 杏色 `apricot` 强调；颜色用 `oklch()` 原值，与 HoloSticker 逐 token 一致。
-  浅色默认（`:root`）+ 暖可可深色（`.dark`），同几何、高光更暗。
-- **拟物双阴影**：光从左上来——`--neu-raised`（凸起）/ `--neu-pressed`（凹陷）及 `-sm` 变体；
-  软表面 `linear-gradient(145deg, --neu-hi, --neu-lo)`。按钮/面板/预设/统计胶囊静置凸起、按下凹陷；
-  上传槽位/分段切换容器/滑杆轨道/选择器为凹陷 well，选中项凸起（杏色）。
-- **字体**：Geist Variable 拉丁 + 拉丁扩展 woff2 **本地化**到 `css/fonts/`（离线，约 45KB）；中文回退系统字体（同 HoloSticker）。
-- **圆角 / 滚动条**：`--radius: 1rem` 大圆角 scale；细瘦主题滚动条（`scrollbar-color`/`::-webkit-scrollbar`）。
-- **预览棋盘格**：`.canvas-wrap` 暖色 `repeating-conic-gradient`（浅/深各一套）+ 凹陷 `--neu-pressed`，透明背景透出。
-- **主题切换**：`js/app.js` `initTheme()` 从 localStorage `perlerbeads-theme` ?? `prefers-color-scheme` 初始化，
-  按钮点击 / **D** 键切换并持久化（焦点守卫：input/textarea/select/button 等不拦截）。
-- 留证：`docs/analysis/shots/theme_{light,dark}.png`（`node test/capture_theme.mjs`）。
+**2D 渲染**（`js/render.js`）
 
-## 3D 自由视角（v0.1.0）
+先算每格像素 `cell = floor(sqrt(2400 万 / 总格数))`，限制在 3–24，再建一张 `cols × cell` 宽、`rows × cell` 高的离屏画布。逐豆画一个纯色圆盘，再叠一张预先画好的明暗精灵（高光、暗边）。空心豆用同心双圆加 `evenodd` 只填环带，内孔露出所选背景。
 
-- **渲染**：`js/view3d.js` 用 `InstancedMesh(CylinderGeometry)` 单 draw call 绘制数万豆粒；
-  逐豆颜色经 `instanceColor`（sRGB→线性，与 Blender 采样一致）；`MeshPhysicalMaterial`
-  金属（metalness 1 / roughness 0.5）或塑料（metalness 0 / 低 clearcoat，靠漫反射显色）；
-  `RoomEnvironment` IBL + 半球光 + 方向光 + ACES 色调映射。
-- **交互**：`OrbitControls` 自由轨道视角；密度/风格/背景改动实时重建并保留当前视角。
-- **依赖**：Three.js r160 已**本地化**到 `js/vendor/`（含 OrbitControls / RoomEnvironment / GLTFExporter / TextureUtils），
-  经 `index.html` 的 importmap 解析，**离线零外部依赖**。
-- **导出 GLB**：`GLTFExporter` 输出 `EXT_mesh_gpu_instancing`（含逐豆 `_COLOR_0`），文件小、几何/位置忠实。
-  已验证可在 **Blender 5.2** 导入（实例展开为独立网格）。注意：Blender glTF 导入器当前**不映射逐实例颜色**，
-  导入后为默认材质（完整颜色见网站 3D 视图）；如需在 Blender 上色可用几何节点按实例着色。
+**3D 渲染**（`js/view3d.js`）
 
-## 明亮观感（v0.1.1）
+所有豆是一个 `InstancedMesh`，一次 draw call。实心用圆柱几何，空心用圆环截面挤出；每颗豆的实例矩阵决定位置，`instanceColor` 决定颜色（按 sRGB 读入后转线性，与 Blender 采样一致）。材质是 `MeshPhysicalMaterial`，光照用 `RoomEnvironment` 环境贴图加半球光和两盏方向光，ACES 色调映射。
 
-需求：2D 与 3D **默认都明亮**。此前 2D 金属被刻意压暗（×0.35，复刻 Blender 暗世界参考图），
-3D 塑料因 clearcoat 白色反光冲淡颜色而偏暗，两者观感相反。现统一为明亮全彩：
+**验证**
 
-- **2D**（`js/render.js`）：金属底色不再压暗（`dark=1.0`），shade 改为「亮金属环高光 + 极轻暗边」，保留立体感。
-- **3D**（`js/view3d.js`）：塑料降 clearcoat（0.6→0.2）与环境镜面（envMapIntensity 0.9→0.7），
-  提高半球光（0.35→0.7）增强漫反射，使底色鲜艳；金属保持明亮反射。
-- 风格选项更名「明亮金属 / 明亮塑料」。算法采样（`js/core.js`）未改，真值验证仍 PASS。
-- 留证：`docs/analysis/shots/bright_{2d,3d}_{metal,plastic}.png`（`node test/capture_bright.mjs`）。
+`node test/validate.mjs` 把 JS 结果与 Blender 导出的真值逐豆比对：掩码 317/317，颜色最大误差 0.005/255。
 
-## 默认透明背景（v0.1.2）
+## 6. 设计工作流（3步）
 
-需求：2D 与 3D **默认背景透明**。此前默认深灰。现统一为透明：
+1. **先把算法抄出来并验真**：逐节点对照 Blender 几何节点链路，写成不依赖 DOM 的纯函数，再和 Blender 真值比对。算法对了，后面的渲染才有意义。
+2. **一份数据，两个渲染器**：`generate()` 的输出只有网格规格和每豆的坐标、颜色。2D 和 3D 各写一个渲染器吃这份数据，切换视图时不重新计算。
+3. **交互与外观分层**：`app.js` 只管状态和事件（参数变化后防抖 120 毫秒再生成）；外观用奶油乳胶拟物主题，与渲染内容互不影响。
 
-- `js/app.js` `state.background` 默认 `"transparent"`；`index.html` 背景选项「透明」加 `selected`；
-  `js/view3d.js` `this.background` 默认 `"transparent"`（`scene.background=null` + `clearAlpha 0`）。
-- 透明时预览区 `.canvas-wrap` 的棋盘格透出（2D canvas 透明像素 / 3D WebGL 透明清屏）；下载 PNG 含 alpha 通道。
-- 仍可选深灰 / 浅色；URL `background=dark|light|transparent` 覆盖默认。
-- 留证：`docs/analysis/shots/default_bg_{2d,3d}.png`（`node test/capture_default_bg.mjs`）。
+## 7. 常见问题
 
-## 算法（对应 Blender 节点）
+**剪影图怎么准备？**
+灰度图就行：亮的地方放豆，暗的地方留空。默认阈值是平均亮度 0.5545，深色背景加浅色主体最直观。阈值可以在「高级设置」里调。
 
-| 步骤 | Blender 节点 | 本实现 (`js/core.js`) |
+**不传剪影会怎样？**
+整张图铺满，没有空缺。
+
+**剪影图和原图尺寸不一样行不行？**
+可以，但剪影会按同一套网格采样，等于被拉伸到原图的宽高比上。想对得准就保持同比例。
+
+**图片很大会不会卡？**
+加载时最长边自动缩到 4096 像素再采样。
+
+**导出的 PNG 多大？**
+宽 = 列数 × 每格像素。密度 15、1080×1935 的图是 150 × 268 格，每格 24 像素，导出 3600 × 6432。
+
+**3D 里能放多少颗豆？**
+豆数没有硬上限。几何分段会按豆数自动降低（2 万以内 32 段，8 万以内 20 段，更多 12 段）来控制顶点量。
+
+**GLB 导入 Blender 后没有颜色？**
+导出用的是 `EXT_mesh_gpu_instancing` 加逐实例颜色 `_COLOR_0`。Blender 5.2 能导入（实例展开为独立网格），但它的 glTF 导入器目前不读逐实例颜色，所以是默认材质。颜色以网站 3D 视图为准。
+
+**3D 视图黑屏？**
+需要 WebGL。无头环境要用 SwiftShader 软件渲染。
+
+**透明背景下预览区是格子？**
+那是预览区的棋盘格，表示透明。导出的 PNG 带 alpha 通道。
+
+## 8. 技术附录
+
+### a. 实现形态
+
+- 原生 JavaScript，无框架、无构建。`core.js` 和 `render.js` 是 UMD 写法，浏览器挂全局，Node 下可 `require`（真值测试用）。
+- Three.js r160 及 OrbitControls、RoomEnvironment、GLTFExporter 放在 `js/vendor/`，经 `index.html` 的 importmap 解析。
+- 字体 Geist Variable 本地化到 `css/fonts/`，中文回退系统字体。
+- 主题是奶油乳胶拟物风格：颜色用 `oklch()` 定义，浅色和深色两套。
+- 纯静态站点，GitHub Pages 托管。
+- 当前版本 v0.3.4；版本与变更记录在 `docs/archive/`（开发者日志 `CHANGELOG.md`，各版本文档 `version/vX-Y-Z.md`）。
+
+```
+index.html
+css/style.css, css/fonts/        样式与字体
+js/core.js                       算法
+js/render.js                     2D 渲染
+js/view3d.js                     3D 视图
+js/app.js                        交互
+js/vendor/                       Three.js r160 及扩展
+assets/presets/                  内置素材（原图 + 剪影）
+tools/serve.mjs                  零依赖静态服务器
+test/                            真值、上传、3D、主题、缩略图等测试脚本
+docs/                            分析数据、截图、部署与版本文档
+```
+
+### b. 渲染管线
+
+**2D**
+
+1. `core.generate()` 得到 `{ spec, beads }`。
+2. `render.renderBeads()`：算 `cell`，建离屏画布，填背景；逐豆画圆盘（空心用 `evenodd` 环带），再叠明暗精灵。空心时精灵本身先用 `destination-out` 冲掉内孔。
+3. `app.drawPreview()`：把离屏画布等比缩放、居中画进预览区。
+4. 下载：`canvas.toBlob()` 输出全分辨率 PNG。
+
+**3D**
+
+1. 同一个 `{ spec, beads }`。
+2. `_buildMesh()`：半径 = `min(间距X, 间距Y) × beadFill / 2`，高 = 直径；建几何（实心圆柱或空心挤出），建 `InstancedMesh`，逐豆 `setMatrixAt` 和 `setColorAt`。
+3. 渲染循环：`OrbitControls.update()` 后 `renderer.render()`。
+4. 导出：`GLTFExporter` 输出 GLB；PNG 用 `toDataURL()` 截当前视角（渲染器开了 `preserveDrawingBuffer`）。
+
+### c. 参数与 uniform
+
+没有自定义着色器，所以没有 GLSL uniform。参数分两类。
+
+**界面参数**
+
+| 参数 | 取值 | 默认 | 作用 |
+|---|---|---|---|
+| `density` 拼豆密度系数 | 3–40 | 15 | 决定 `cols`、`rows` 和豆粒大小 |
+| `threshold` 剪影阈值 | 0.05–0.95 | 0.5545 | 剪影亮度高于它才放豆 |
+| `style` 渲染风格 | `metal` / `plastic` | `metal` | 2D 换明暗精灵，3D 换材质参数 |
+| `background` 背景 | `dark` / `light` / `transparent` | `transparent` | 2D 填色或不填，3D 设场景背景或清屏 alpha |
+| `model` 豆粒模型 | `solid` / `hollow` | `solid` | 2D 圆盘或环带，3D 圆柱或圆环挤出 |
+
+**固定常量**
+
+| 常量 | 值 | 位置 |
 |---|---|---|
-| 宽高比 | 图像信息 → H/W | `gridSpec().aspect` |
-| 网格尺寸 | 合并XYZ × 密度 | `sizeX/sizeY` |
-| 网格顶点 | ×10（浮点→整数截断） | `cols/rows = trunc(density*10[*aspect])` |
-| 每豆颜色 | 图像纹理(原图, Linear) | `sampleBilinear(original,u,v)` |
-| 放置掩码 | 图像纹理(剪影)→颜色渐变→>0.5 | `silhouetteSelect(lum, threshold)` |
-| 豆粒大小 | 实例缩放 0.05 vs 间距 | `beadFill = 1 - 1/(10*density)` |
+| `RAMP_BLACK_POS` | 0.1090909019112587 | `core.js`，Blender 渐变黑停位置 |
+| `HOLE_RATIO` | 0.5 | `render.js` 和 `view3d.js` 各一份 |
+| `MAX_SAMPLE_SIDE` | 4096 | `app.js`，采样前图片最长边上限 |
+| `maxPixels` | 2400 万 | `render.js`，决定 2D 每格像素 |
+| 3D 材质（金属） | metalness 1.0、roughness 0.5、clearcoat 0、envMapIntensity 1.0 | `view3d.js` `_applyStyle` |
+| 3D 材质（塑料） | metalness 0、roughness 0.4、clearcoat 0.2、clearcoatRoughness 0.3、envMapIntensity 0.7 | `view3d.js` `_applyStyle` |
+| 色调映射 | ACES Filmic，曝光 1.05 | `view3d.js` 渲染器 |
 
-验证：`node test/validate.mjs`（与 Blender 真值逐豆比对，掩码 317/317、颜色误差 <0.01/255）。
-上传端到端：`node test/ui_upload.mjs`；3D 端到端：`node test/ui_3d.mjs`
-（需先起服务 `node tools/serve.mjs 8766` 与带 `--remote-debugging-port=9222` 的无头 Chrome；3D 需 SwiftShader WebGL）。
-GLB 入 Blender：`blender -b --python docs/analysis/verify_glb.py -- docs/analysis/sample_beads.glb`。
+### d. 素材规范与适配方法
 
-## 目录
+**原图**：浏览器能解码的图片都行（JPG、PNG、WebP 等）。最长边超过 4096 像素会先缩小再采样。
 
-```
-index.html / css/ / js/{core,render,app,view3d}.js   站点（view3d=3D 自由视角）
-css/fonts/                                    本地化 Geist Variable woff2（离线，拟物主题字体）
-js/vendor/                                    本地化 Three.js r160 + addons（离线）
-assets/presets/                               内置素材（原图+剪影）
-tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title,capture_thumbs}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌 / 缩略图取景
-docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/deploy/site-root-index.html              导航页（escapeey.cn/）部署参考副本
-docs/archive/version/v0-0-1.md … v0-3-4.md    变更文档（回溯点）
-docs/archive/CHANGELOG.md                     开发者日志（按版本）
-```
+**剪影图**：灰度图，亮处放豆。最好和原图同宽高比。
 
-## 回溯纪律
+**内置素材**：放在 `assets/presets/`，一组两张——`<名字>.jpg`（原图）和 `<名字>剪影.png`（剪影），然后在 `js/app.js` 的 `PRESETS` 里登记。缩略图直接用原图，顶部对齐裁切；主体偏下的素材用 `thumbPos` 单独取景。
 
-每次版本更新：版本号 + git commit + 开发者日志 + 变更文档。
-变更文档 `docs/archive/version/vX-Y-Z.md` 记录：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点。
-开发者日志 `docs/archive/CHANGELOG.md` 按版本记录时间点、回溯点文件路径、git commit 信息。
+**导出**：PNG 是全分辨率成品，文件名带预设名、密度、风格和模型。GLB 保留几何、位置和逐实例颜色。
+
+## 9. 后续规划
+
+**已知遗留**
+
+- GLB 的逐实例颜色在 Blender 里不显示。可能的解法：导出时把实例展开成带顶点色的独立网格，或者提供一个 Blender 端的几何节点着色脚本。
+- 缩略图取景是按素材标定的百分比，换素材要重新标定。
+- 空心豆在 3D 下的顶点数比实心多，豆数很大时靠降低分段控制。
+
+**可以考虑的方向**
+
+- 把颜色映射到真实拼豆的色号，统计每种颜色需要多少颗。
+- 导出时可选每格像素或固定尺寸。
+- 按剪影的包围盒自动给缩略图取景。
