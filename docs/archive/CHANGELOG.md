@@ -5,6 +5,40 @@
 
 ---
 
+## v0.3.5 — 手机端布局修复（窄屏自然滚动、面板不再互相遮挡、按钮文字不竖排）
+
+- **时间点**：2026-12-09 17:47 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-5.md`](version/v0-3-5.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「我们这个网站在手机上布局就乱了」。窄屏沿用桌面端「视口固定 + 侧栏内滚」，单列下两块面板被压进一屏，参数面板内容溢出、压在预览区上。
+  `css/style.css` ≤900px 断点改为文档自然滚动；统计与操作分两行；按钮文字不折行；槽位按钮行放不下时整行换行；3D 工具条限宽可换行；触屏下提示换成手势说明（`index.html` 拆 `.hint-mouse` / `.hint-touch`）。`VERSION` → v0.3.5。
+  新增 `test/capture_mobile.mjs`（390 / 360 宽，2D + 3D）。**仅改布局与文案，2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面 | `index.html`（3D 工具条提示拆分；v0.3.5 徽章 / footer） |
+| 版本 | `js/app.js`（`VERSION="v0.3.5"`） |
+| 样式 | `css/style.css`（响应式断点重写、按钮不折行、触屏提示） |
+| 测试/留证 | `test/capture_mobile.mjs`（新增）、`test/capture_title.mjs`、`docs/analysis/shots/mobile_{2d,3d}.png`（新增）、`title_{light,dark}.png`（刷新） |
+| 说明 | `README.md`（测试说明、常见问题补一条） |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `98dff01` | `98dff01cccde82ccfef82b923999f4e62de9a9f0` | fix: v0.3.5 手机端布局修复（窄屏自然滚动、面板不再互相遮挡、按钮文字不竖排） |
+| H2 | docs | 待回填 | 待回填 | docs: v0.3.5 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_mobile.mjs` → ALL PASS（390×844 与 360×800，2D 8 项 / 3D 10 项，无页面错误）；`node test/capture_title.mjs` → ALL PASS（徽章 v0.3.5 === footer）；
+> `node test/capture_thumbs.mjs` → ALL PASS；`node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）。`capture_model` / `capture_theme` / `ui_3d` / `ui_upload` 本次未重跑（布局与文案改动，渲染零变更）。
+> 遗留：手机上预览在折叠线以下，生成后需手动下滚；3D 画布上的触摸留给视角控制，页面滚动靠画布以外的区域。
+
+---
+
 ## 文档 — README 换版为「技术货架」格式说明（对齐 HoloSticker README）
 
 - **时间点**：2026-12-09 11:30 (+0800)；格式对齐 2026-12-09 11:43 (+0800)

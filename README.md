@@ -32,7 +32,7 @@
 
 数据流：图片 → `loadImage()`（最长边缩到 4096，取像素）→ `core.generate()` → `{ spec, beads }` → 2D 走 `render.renderBeads()`，3D 走 `BeadViewer.setResult()` → 下载 PNG / 导出 GLB。
 
-测试：`node test/validate.mjs` 与 Blender 真值比对；`test/capture_*.mjs`、`test/ui_*.mjs` 需要先起 `node tools/serve.mjs 8766` 和带 `--remote-debugging-port=9222` 的无头 Chrome。
+测试：`node test/validate.mjs` 与 Blender 真值比对；`test/capture_*.mjs`（标题名牌、缩略图取景、手机布局 `capture_mobile.mjs` 等）与 `test/ui_*.mjs` 需要先起 `node tools/serve.mjs 8766` 和带 `--remote-debugging-port=9222` 的无头 Chrome。
 
 部署：push `main` → GitHub Pages（子路径 `/PerlerBeads/`）。
 
@@ -145,6 +145,7 @@
 | 透明背景下预览区是格子 | 那是预览区的棋盘格，表示透明；导出的 PNG 带 alpha 通道。 |
 | 空心和实心怎么选 | 实心是默认；空心是真实中空管，内孔半径是外半径的一半。2D 内孔透出所选背景，3D 是圆环截面挤出。 |
 | 3D 视图黑屏 | 需要 WebGL；无头环境要用 SwiftShader 软件渲染。 |
+| 手机上在 3D 画布里滑动，页面不滚动 | 3D 画布把触摸留给了视角控制（单指旋转、双指缩放和平移）；在画布以外的区域滑动来滚动页面。 |
 | GLB 导入 Blender 后没有颜色 | 导出用 `EXT_mesh_gpu_instancing` + 逐实例颜色 `_COLOR_0`。Blender 5.2 能导入（实例展开为独立网格），但它的 glTF 导入器不读逐实例颜色。颜色以网站 3D 视图为准。 |
 | 直接双击 `index.html` 打不开 | 页面用 ES 模块加载脚本，浏览器在 `file://` 下会拦截；用 `node tools/serve.mjs` 起服务访问。 |
 | 缩略图把头裁掉了 | 缩略图默认顶部对齐；主体偏下的素材在 `PRESETS` 里加 `thumbPos`（如 `"50% 65%"`）。 |
