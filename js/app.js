@@ -5,7 +5,7 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.3.4";
+  const VERSION = "v0.3.5";
   const THEME_KEY = "perlerbeads-theme";
 
   // thumbPos：缩略图取景覆盖（CSS 默认 object-position: top，顶部对齐保留头部）；
