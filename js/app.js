@@ -5,7 +5,7 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.3.2";
+  const VERSION = "v0.3.3";
   const THEME_KEY = "perlerbeads-theme";
 
   const PRESETS = [

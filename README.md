@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.3.2**（右下角页脚去掉「变更文档/开发者日志」字样，改为「开发者:d00944037」；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+当前版本：**v0.3.3**（左上角标题左侧新增「返回主页」图标按钮，相对 `../` 链接到工具导航页 `escapeey.cn/`，子路径安全；v0.3.2 右下角页脚去掉「变更文档/开发者日志」字样，改为「开发者:d00944037」；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -33,6 +33,19 @@ node tools/serve.mjs 8765
 7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
 URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+
+## 返回主页按钮（v0.3.3）
+
+需求：**「给这个网站加一个能回到主页面的按钮」**。主页＝工具导航页（`https://escapeey.cn/`，PerlerBeads 挂在其子路径 `/PerlerBeads/`）。
+在左上角标题名牌左侧新增一枚拟物图标按钮（房子图标），点击返回导航页：
+
+- `index.html`：`.brand` 内 `<h1>` 之前加 `<a class="home-link" href="../" title="返回主页（工具导航）" aria-label="返回主页">`，内嵌 lucide 风格房子 SVG（`aria-hidden`）。
+- **相对 `../` 子路径安全**：站点挂 `/PerlerBeads/` 时 `../` → `escapeey.cn/`（导航页）；与全站相对路径策略一致，无需硬编码域名。
+  本地 / nginx 根托管时 `../` 退化到自身或父目录（可接受，非目标部署形态）。
+- `css/style.css`：`.brand` 加 `gap:10px`；新增 `.home-link`（32×32 拟物凸起图标按钮，镜像 `.theme-toggle`：`neu-raised-sm` 静置凸起、`:active` `neu-pressed-sm` 凹陷、`:hover` 杏色、`text-decoration:none`、SVG 16×16）。
+- `js/app.js`：`VERSION` → v0.3.3（徽章 / footer 由既有逻辑写入）。
+- 仅改导航 chrome，2D/3D 渲染与算法（`core.js`/`render.js`/`view3d.js`）未改。
+- 留证：`docs/analysis/shots/title_{light,dark}.png`（`node test/capture_title.mjs`，含 home-link href/aria-label/图标/位置/凸起断言）。
 
 ## 页脚署名（v0.3.2）
 
@@ -144,7 +157,7 @@ assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
 test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-3-2.md    变更文档（回溯点）
+docs/archive/version/v0-0-1.md … v0-3-3.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 
