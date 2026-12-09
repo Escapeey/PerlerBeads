@@ -5,6 +5,40 @@
 
 ---
 
+## v0.3.3 — 左上角新增「返回主页」图标按钮（相对 ../ 链接工具导航页）
+
+- **时间点**：2026-12-09 09:42 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-3.md`](version/v0-3-3.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「给这个网站加一个能回到主页面的按钮」，主页＝工具导航页 `https://escapeey.cn/`（PerlerBeads 挂子路径 `/PerlerBeads/`）。
+  `index.html` `.brand` 内 `<h1>` 之前加 `<a class="home-link" href="../" aria-label="返回主页">` + lucide 房子 SVG；`css/style.css` `.brand` 加 `gap:10px` + 新增 `.home-link`（32×32 拟物凸起图标按钮，镜像 `.theme-toggle`：`neu-raised-sm` 凸起 / `:active` 凹陷 / `:hover` 杏色）；`app.js` VERSION → v0.3.3。
+  **相对 `../` 子路径安全**（`/PerlerBeads/` → `escapeey.cn/` 导航页），不硬编码域名。`capture_title.mjs` 新增 home-link 断言（href==="../"、aria-label==「返回主页」、含图标、位于 h1 前、拟物凸起、圆角）+ 徽章断言 v0.3.3。
+  版本 → v0.3.3（bugfix：导航 chrome，非新增产品功能）。**仅改导航外观，2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面/导航 | `index.html`（`.brand` 内 `.home-link` href="../" + 房子 SVG；v0.3.3 徽章/footer） |
+| 版本 | `js/app.js`（`VERSION="v0.3.3"`） |
+| 样式 | `css/style.css`（`.brand` gap + `.home-link` 拟物凸起图标按钮，镜像 `.theme-toggle`） |
+| 测试/留证 | `test/capture_title.mjs`（home-link 断言 + 徽章 v0.3.3）、`docs/analysis/shots/title_{light,dark}.png` |
+| 说明 | `README.md`（版本行 + 返回主页按钮章节 + 文档列表） |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `59909fd` | `59909fdc90952b509a62b979398c61285542705b` | feat: v0.3.3 左上角新增「返回主页」图标按钮（相对 ../ 链接工具导航页） |
+| H2 | docs | 待回填 | — | docs: v0.3.3 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_title.mjs` → ALL PASS（home-link href="../"、aria-label「返回主页」、含图标、位于 h1 前、拟物凸起、圆角；徽章 v0.3.3===footer；h1=拼豆生成器 / 名牌 token 比对浅深仍全过 / 页脚署名 / 无页面错误）；回归 `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）。
+> `capture_model`/`capture_theme`/`ui_3d`/`ui_upload` 本次未重跑（导航 chrome 改动，渲染零变更，沿用 v0.3.2 回归结论）。
+
+---
+
 ## 部署 — HoloSticker 上线提示词（可复用文档）
 
 - **时间点**：2026-12-08 17:40 (+0800)
