@@ -30,7 +30,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `98dff01` | `98dff01cccde82ccfef82b923999f4e62de9a9f0` | fix: v0.3.5 手机端布局修复（窄屏自然滚动、面板不再互相遮挡、按钮文字不竖排） |
-| H2 | docs | 待回填 | 待回填 | docs: v0.3.5 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `d08dfd7` | `d08dfd7ea382ae35b5f43e97f6408911b09146f5` | docs: v0.3.5 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_mobile.mjs` → ALL PASS（390×844 与 360×800，2D 8 项 / 3D 10 项，无页面错误）；`node test/capture_title.mjs` → ALL PASS（徽章 v0.3.5 === footer）；
