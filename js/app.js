@@ -5,9 +5,11 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.3.3";
+  const VERSION = "v0.3.4";
   const THEME_KEY = "perlerbeads-theme";
 
+  // thumbPos：缩略图取景覆盖（CSS 默认 object-position: top，顶部对齐保留头部）；
+  // 哈基米主体（猫头）偏下，窗口下移对准猫头而非上方场景
   const PRESETS = [
     { id: "Claude", name: "Claude", original: "Claude.jpg", silhouette: "Claude剪影.png" },
     { id: "DeepSeek", name: "DeepSeek", original: "DeepSeek.jpg", silhouette: "DeepSeek剪影.png" },
@@ -16,7 +18,7 @@ import { BeadViewer } from "./view3d.js";
     { id: "Grok", name: "Grok", original: "Grok.jpg", silhouette: "Grok剪影.png" },
     { id: "Kimi", name: "Kimi", original: "Kimi.jpg", silhouette: "Kimi剪影.png" },
     { id: "Qwen", name: "千问", original: "千问.jpg", silhouette: "千问剪影.png" },
-    { id: "Hakimi", name: "哈基米", original: "哈基米.png", silhouette: "哈基米剪影.png" },
+    { id: "Hakimi", name: "哈基米", original: "哈基米.png", silhouette: "哈基米剪影.png", thumbPos: "50% 65%" },
   ];
   const ASSET = "assets/presets/";
   const MAX_SAMPLE_SIDE = 4096; // 采样分辨率上限（性能护栏）
@@ -206,7 +208,7 @@ import { BeadViewer } from "./view3d.js";
     for (const p of PRESETS) {
       const btn = document.createElement("button");
       btn.className = "preset"; btn.dataset.id = p.id; btn.type = "button";
-      btn.innerHTML = `<img src="${ASSET + p.original}" alt="${p.name}" loading="lazy"><span>${p.name}</span>`;
+      btn.innerHTML = `<img src="${ASSET + p.original}" alt="${p.name}" loading="lazy"${p.thumbPos ? ` style="object-position:${p.thumbPos}"` : ""}><span>${p.name}</span>`;
       btn.addEventListener("click", () => selectPreset(p));
       grid.appendChild(btn);
     }

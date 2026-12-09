@@ -1,6 +1,6 @@
 /* capture_title.mjs — 校验左上角标题名牌（v0.3.1）：文本「拼豆生成器」/ 无副标题小字 / 无 logo 圆点 /
  *   琥珀 primary 实心凸起名牌（对齐 HoloSticker：bg-primary + primary-foreground + neu-raised-sm + 大圆角）；
- *   并校验右下角页脚（v0.3.2）：hint 文案「开发者:d00944037」、无「变更文档/开发者日志」字样；
+ *   并校验右下角页脚（v0.3.2）：hint 文案「开发者:Veyr」、无「变更文档/开发者日志」字样；
  *   并校验返回主页按钮（v0.3.3）：.brand 内标题左侧 .home-link，href="../"、aria-label「返回主页」、含图标、拟物凸起。
  * 前置: node tools/serve.mjs 8766 + chrome --headless=new --remote-debugging-port=9222 (SwiftShader)
  * 运行: node test/capture_title.mjs
@@ -105,15 +105,15 @@ await sleep(2000);
 await evalJSON(`localStorage.setItem('perlerbeads-theme','light')`);
 await reload();
 
-// 1) 文本「拼豆生成器」+ 无副标题小字 + 无 logo 圆点 + 徽章 v0.3.1
+// 1) 文本「拼豆生成器」+ 无副标题小字 + 无 logo 圆点 + 徽章 v0.3.4
 let t = JSON.parse(await titleState());
 check("h1 text 拼豆生成器", t.h1 === "拼豆生成器", t.h1);
 check("document.title 拼豆生成器", t.docTitle === "拼豆生成器 · PerlerBeads", t.docTitle);
 check("no subtitle .sub", t.hasSub === false, "hasSub=" + t.hasSub);
 check("no logo dot", t.hasLogo === false, "hasLogo=" + t.hasLogo);
-check("version badge v0.3.3", t.badge === "v0.3.3" && t.badge === t.footer, t.badge);
+check("version badge v0.3.4", t.badge === "v0.3.4" && t.badge === t.footer, t.badge);
 check("light default", t.dark === false, "dark=" + t.dark);
-check("footer hint 开发者:d00944037", t.footHint === "开发者:d00944037", t.footHint);
+check("footer hint 开发者:Veyr", t.footHint === "开发者:Veyr", t.footHint);
 check("footer no 变更文档/开发者日志", !/变更文档|开发者日志/.test(t.footText), t.footText);
 
 // 1b) 返回主页按钮（v0.3.3）：.brand 内标题左侧、href="../"、aria-label、图标、拟物凸起
