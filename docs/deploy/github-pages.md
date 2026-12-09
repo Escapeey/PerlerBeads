@@ -63,6 +63,7 @@ curl -s -o /dev/null -w "preset %{http_code}\n" https://escapeey.cn/PerlerBeads/
 - **实现（Git Data API，避免 35 MB clone 在弱网被重置）**：复用 `CNAME` blob `8d43c66`，新建 landing `index.html` blob `d390e27` + 空 `.nojekyll` blob `e69de29`，
   新 tree `f53bd68`（仅 3 文件），commit **`873e4d52af53236652a79bb24180a9e1ed7ffb1f`**（parent `2551cb9`），`PATCH refs/heads/main`。
 - **导航页**：奶油乳胶拟物（与 PerlerBeads/HoloSticker 同族 oklch token），卡片「拼豆生成器 PerlerBeads（已上线）→ `./PerlerBeads/`」「全息贴纸工作室 HoloSticker（即将上线）」，页脚 `开发者:d00944037`。部署参考副本 [`site-root-index.html`](site-root-index.html)。
+  **2026-12-09 更新**（经 Git Data API 提交 `35eda13`，线上已验证）：名称「灵感工坊」（`<title>` 同）、第二行去掉「Escapeey · 」、HoloSticker 卡片改名「全息贴纸生成器」并已上线（→ `./HoloSticker/`）、页脚 `开发者:Veyr`；参考副本已同步。
 - **结果（已验证）**：`https://escapeey.cn/` → 工具导航页（HTTP 200，`<title>Escapeey · 生成器工具`）；旧博客路径 `/post/ /archives/ /sw.js /atom.xml` → 404；`https://escapeey.cn/PerlerBeads/` 仍 v0.3.2；`cname` 不变。
 - **恢复博客**：`Escapeey.github.io` 仓库 `git reset --hard 2551cb9`（或 revert `873e4d52`）即还原；域名/CNAME 始终未动。
 

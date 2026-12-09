@@ -3,7 +3,7 @@
 输入**原图 + 剪影图**，设置**拼豆密度系数**，在浏览器中生成拼豆（Perler Beads）图。
 算法忠实移植自 Blender 工程 `blender/拼豆.blend` 的几何节点管线，并经 Blender 节点评估真值交叉验证。
 
-当前版本：**v0.3.3**（左上角标题左侧新增「返回主页」图标按钮，相对 `../` 链接到工具导航页 `escapeey.cn/`，子路径安全；v0.3.2 右下角页脚去掉「变更文档/开发者日志」字样，改为「开发者:d00944037」；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
+当前版本：**v0.3.4**（内置素材缩略图顶部对齐取景，露出人物头部；页脚署名改为「开发者:Veyr」；v0.3.3 左上角标题左侧新增「返回主页」图标按钮，相对 `../` 链接到工具导航页 `escapeey.cn/`，子路径安全；v0.3.2 右下角页脚去掉「变更文档/开发者日志」字样；v0.3.1 左上角标题改为「拼豆生成器」琥珀凸起名牌，对齐 HoloSticker，去掉副标题小字；v0.3.0 空心/实心豆粒模型可手动切换；v0.2.0 页面改为奶油乳胶拟物风格；浅色/深色切换 D；v0.1.2 默认背景透明；v0.1.1 两种风格都明亮；v0.1.0 3D 自由视角 + GLB 导出）
 
 ## 运行
 
@@ -33,6 +33,19 @@ node tools/serve.mjs 8765
 7. **主题**：右上角图标按钮切换浅色 / 深色，或按 **D** 键（焦点在输入控件上时不拦截）；选择记忆到 localStorage。
 
 URL 参数（分享 / 自动化）：`?preset=DeepSeek&density=15&style=metal&background=transparent&model=solid&view=3d&auto=1`（`model=solid|hollow`）
+
+## 缩略图取景 + 页脚署名（v0.3.4）
+
+需求：**「参考 HoloSticker 的预览图，调整一下预览图人物的显示，让人物的头显示出来」** + **「把开发者改为 Veyr」**。
+此前内置素材缩略图为方形 `object-fit: cover` 且居中裁切，8 张竖幅立绘的头部全被裁掉。按 HoloSticker v0.10.5 / v0.10.6 的做法修正：
+
+- `css/style.css`：`.preset img` 加 `object-position: top`，溢出方框时保留图片上部（头部）。
+- `js/app.js`：`PRESETS` 新增可选 `thumbPos`；哈基米 `50% 65%`（猫头在图片中下部，对准主体而非上方场景）。千问在本仓库素材下帽顶已贴近图片顶部，无需覆盖。
+  `VERSION` → v0.3.4。
+- `index.html`：页脚右侧 `.hint` → 「开发者:Veyr」；徽章 / footer 版本 → v0.3.4。
+- 只改预览取景与文案：缩略图与载入的原图共用同一素材，点击载入与生成结果不变；2D/3D 渲染与算法（`core.js`/`render.js`/`view3d.js`）未改。
+- `docs/deploy/site-root-index.html`（导航页参考副本）同步线上 `escapeey.cn/`：名称「灵感工坊」、卡片「全息贴纸生成器」、页脚「开发者:Veyr」。
+- 留证：`docs/analysis/shots/preset_thumbs_{light,dark}.png`（`node test/capture_thumbs.mjs`）。
 
 ## 返回主页按钮（v0.3.3）
 
@@ -155,9 +168,10 @@ css/fonts/                                    本地化 Geist Variable woff2（�
 js/vendor/                                    本地化 Three.js r160 + addons（离线）
 assets/presets/                               内置素材（原图+剪影）
 tools/serve.mjs                               零依赖静态服务器
-test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌
+test/{validate,ui_upload,ui_3d,capture_bright,capture_default_bg,capture_theme,capture_model,capture_title,capture_thumbs}.mjs  真值 / 上传 / 3D / 明亮 / 默认背景 / 主题 / 豆粒模型 / 标题名牌 / 缩略图取景
 docs/analysis/                                Blender dump、参考渲染、真值、截图、verify_glb.py
-docs/archive/version/v0-0-1.md … v0-3-3.md    变更文档（回溯点）
+docs/deploy/site-root-index.html              导航页（escapeey.cn/）部署参考副本
+docs/archive/version/v0-0-1.md … v0-3-4.md    变更文档（回溯点）
 docs/archive/CHANGELOG.md                     开发者日志（按版本）
 ```
 

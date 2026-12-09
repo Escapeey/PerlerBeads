@@ -5,6 +5,43 @@
 
 ---
 
+## v0.3.4 — 内置素材缩略图顶部对齐取景（保留人物头部）+ 页脚署名改为 Veyr
+
+- **时间点**：2026-12-09 10:54 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-3-4.md`](version/v0-3-4.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「参考 HoloSticker 的预览图，调整一下预览图人物的显示，让人物的头显示出来」与「把开发者改为 Veyr」。
+  `css/style.css` `.preset img` 加 `object-position: top`（竖幅立绘溢出方框时保留头部）；`js/app.js` `PRESETS` 新增 `thumbPos`，哈基米 `50% 65%` 对准猫头（千问在本仓库素材下无需覆盖）；`index.html` 页脚 → 「开发者:Veyr」；`VERSION` → v0.3.4。
+  新增 `test/capture_thumbs.mjs`（取景断言 + 浅深截图 `preset_thumbs_{light,dark}.png`）；`capture_title.mjs` 页脚 / 徽章断言同步。
+  导航页参考副本 `docs/deploy/site-root-index.html` 同步线上（灵感工坊 / 全息贴纸生成器 / 开发者:Veyr）。
+  版本 → v0.3.4（bugfix：UI 显示修正）。**仅改显示层，2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面/文案 | `index.html`（页脚 `.hint` → 开发者:Veyr；v0.3.4 徽章 / footer） |
+| 版本/预设 | `js/app.js`（`VERSION="v0.3.4"`；`PRESETS` `thumbPos`） |
+| 样式 | `css/style.css`（`.preset img` `object-position: top`） |
+| 测试/留证 | `test/capture_thumbs.mjs`（新增）、`test/capture_title.mjs`、`docs/analysis/shots/preset_thumbs_{light,dark}.png`（新增）、`title_{light,dark}.png`（刷新） |
+| 导航页参考副本 | `docs/deploy/site-root-index.html`（同步线上 `Escapeey/Escapeey.github.io` main `35eda13`） |
+| 说明 | `README.md`、`docs/deploy/github-pages.md` |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `27cb8d5` | `27cb8d52c844d222d073455173fecacab1bf440d` | feat: v0.3.4 内置素材缩略图顶部对齐取景（保留人物头部）+ 页脚署名改为 Veyr |
+| H2 | docs | 待回填 | 待回填 | docs: v0.3.4 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_thumbs.mjs` → ALL PASS（8 预设全部解码、63×63、cover；7 个 `50% 0%`、哈基米 `50% 65%`；浅深一致；无页面错误）；
+> `node test/capture_title.mjs` → ALL PASS（徽章 v0.3.4 === footer、页脚「开发者:Veyr」、标题名牌 / 返回主页按钮断言全过）；
+> `node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）。`capture_model` / `capture_theme` / `ui_3d` / `ui_upload` 本次未重跑（显示层改动，渲染零变更）。
+
+---
+
 ## v0.3.3 — 左上角新增「返回主页」图标按钮（相对 ../ 链接工具导航页）
 
 - **时间点**：2026-12-09 09:42 (+0800)
