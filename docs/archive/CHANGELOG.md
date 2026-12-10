@@ -5,6 +5,20 @@
 
 ---
 
+## 部署 — 导航页新增 HoloCard 卡片「卡片生成器」
+
+- **时间点**：2026-12-10 14:45 (+0800)
+- **类型**：ops / 部署文档（改用户级 Pages 仓库 `Escapeey/Escapeey.github.io` 的导航页 + 本仓库参考副本，非站点版本 bump）
+- **文档（回溯点）**：[`docs/deploy/site-root-index.html`](../deploy/site-root-index.html)
+- **改动摘要**：针对「把 HoloCard 网站也上架到灵感工坊首页」「新上架的 HoloCard 卡片中文名称为卡片生成器」。
+  经 Git Data API 在导航页卡片网格末尾加一张卡片：中文名「卡片生成器」、英文名 HoloCard、链接 `./HoloCard/`、状态「已上线」。
+  提交 `a76500e`（新增卡片）、`2e45e44`（简介补充 GIF 导出，对齐 HoloCard 线上 v0.7.1）。参考副本同步。
+- **验证**：`https://escapeey.cn/` → 200，三张卡片（拼豆生成器 / 全息贴纸生成器 / 卡片生成器）；`https://escapeey.cn/HoloCard/` → 200（v0.7.1）。
+- **遗留 / 风险**：HoloCard 仓库与 HoloSticker 仓库各自的 `docs/deploy/site-root-index.html` 仍是旧版（生成器工具 / 全息贴纸工作室 / 开发者:d00944037），未同步；
+  HoloCard 本地 v0.8.0 三个提交未推送，线上为 v0.7.1；发布脚本 `tools/nav-publish.mjs` 未纳入版本库。
+
+---
+
 ## v0.4.0 — 全屏预览按钮（手机可用）
 
 - **时间点**：2026-12-10 09:28 (+0800)
