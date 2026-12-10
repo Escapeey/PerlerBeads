@@ -5,7 +5,7 @@ import { BeadViewer } from "./view3d.js";
   "use strict";
   const core = window.BeadCore;
   const render = window.BeadRender;
-  const VERSION = "v0.3.5";
+  const VERSION = "v0.4.0";
   const THEME_KEY = "perlerbeads-theme";
 
   // thumbPos：缩略图取景覆盖（CSS 默认 object-position: top，顶部对齐保留头部）；
@@ -57,6 +57,8 @@ import { BeadViewer } from "./view3d.js";
     // "D" 快捷键：忽略修饰键/重复，且焦点在表单控件上时不拦截
     document.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      // 页面内铺满（无原生全屏）时 Esc 退出；原生全屏下浏览器自己处理并触发 fullscreenchange
+      if (e.key === "Escape" && fsRoot.classList.contains("fs") && !nativeFullscreen()) { applyFullscreen(false); return; }
       const t = e.target;
       if (t && t.closest && t.closest("input, textarea, select, button, [role=menu], [role=listbox], [contenteditable]")) return;
       if (e.key && e.key.toLowerCase() === "d") {
@@ -202,6 +204,35 @@ import { BeadViewer } from "./view3d.js";
     updateActions();
   }
 
+  // ---------- 全屏预览 ----------
+  // 先切到页面内铺满布局（立即生效），再尝试浏览器 Fullscreen API；
+  // API 不存在或被拒（如 iPhone Safari 对非视频元素没有全屏 API）时，留在页面内铺满
+  const fsRoot = document.documentElement;
+  function nativeFullscreen() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function applyFullscreen(on) {
+    fsRoot.classList.toggle("fs", on);
+    $("fullscreenExit").hidden = !on;
+    if (state.viewMode === "2d") drawPreview(); else if (viewer) viewer.resize();
+  }
+  function toggleFullscreen() {
+    if (fsRoot.classList.contains("fs")) {
+      applyFullscreen(false);
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    applyFullscreen(true);
+    try {
+      const req = fsRoot.requestFullscreen ? fsRoot.requestFullscreen({ navigationUI: "hide" })
+        : fsRoot.webkitRequestFullscreen ? fsRoot.webkitRequestFullscreen() : null;
+      if (req && req.catch) req.catch(() => {}); // 被拒：留在页面内铺满
+    } catch (e) { /* 同上 */ }
+  }
+  // 用户用浏览器自身方式退出（Esc、返回手势）时，同步退出页面内布局
+  function syncFullscreen() {
+    if (!nativeFullscreen() && fsRoot.classList.contains("fs")) applyFullscreen(false);
+  }
+
   // ---------- 素材 / 上传 ----------
   function buildPresets() {
     const grid = $("presetGrid");
@@ -292,6 +323,10 @@ import { BeadViewer } from "./view3d.js";
     $("exportGlbBtn").addEventListener("click", exportGlb);
     document.querySelectorAll("#viewToggle .seg-btn").forEach((b) => b.addEventListener("click", () => setViewMode(b.dataset.view)));
     $("resetViewBtn").addEventListener("click", () => viewer && viewer.resetView());
+    $("fullscreenBtn").addEventListener("click", toggleFullscreen);
+    $("fullscreenExit").addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
     $("autoRotate").addEventListener("change", (e) => viewer && viewer.setAutoRotate(e.target.checked));
 
     const density = $("density");

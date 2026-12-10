@@ -1,6 +1,6 @@
 /* capture_mobile.mjs — 校验手机视口下的布局（v0.3.5）：单列堆叠、页面随内容滚动、面板不互相遮挡、
  *   无横向溢出、按钮文字不竖排；3D 工具条在预览区内、触屏下显示手势说明。
- *   并留证 docs/analysis/shots/mobile_{2d,3d}.png（390×844，2x 整页）。
+ *   并留证 docs/analysis/shots/mobile_2d.png（390×844，2x 整页）与 mobile_3d.png（3D 画布，snapshotPNG）。
  * 前置: node tools/serve.mjs 8766 + chrome --headless=new --remote-debugging-port=9222 (SwiftShader)
  * 运行: node test/capture_mobile.mjs
  */
@@ -54,8 +54,8 @@ const errors = [];
 c.events.push = function (...args) { Array.prototype.push.apply(this, args); for (const m of args) { if (m.method === "Runtime.exceptionThrown") errors.push(JSON.stringify(m.params.exceptionDetails).slice(0, 300)); if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(m.params.args.map((a) => a.value || a.description || "").join(" ").slice(0, 300)); } return this.length; };
 
 const setViewport = (w, h) => c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile: true });
-async function evalJSON(expr, awaitPromise = false) {
-  const r = await c.send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise });
+async function evalJSON(expr, awaitPromise = false, timeout = 30000) {
+  const r = await c.send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise }, timeout);
   if (r.exceptionDetails) throw new Error("eval: " + JSON.stringify(r.exceptionDetails).slice(0, 300));
   return r.result.value;
 }
@@ -105,32 +105,36 @@ async function checkLayout(label, mode) {
   }
   return s;
 }
-// 整页截图：把视口高度临时设为整页高度后截视口（不用 captureBeyondViewport，无头 Chrome 下偶发卡住）
-// afterResize：视口变化后要补做的事（3D 下画布尺寸变了需要重绘一帧）
-async function shotFull(name, w, h, docH, afterResize) {
+// 整页截图（仅 2D）：把视口高度临时设为整页高度后截视口（不用 captureBeyondViewport，无头 Chrome 下偶发卡住）
+async function shotFull(name, w, h, docH) {
   await setViewport(w, docH); await sleep(500);
-  if (afterResize) { await afterResize(); await sleep(300); }
   const s = await c.send("Page.captureScreenshot", { format: "png" }, 60000);
   fs.writeFileSync(path.join(OUT, name), Buffer.from(s.data, "base64"));
   console.log("saved", name);
   await setViewport(w, h); await sleep(300);
 }
+// 3D 留证：直接读 WebGL 画布（snapshotPNG），不截整页——无头 Chrome 下含 WebGL 的整页截图会偶发卡死
+async function shot3dCanvas(name) {
+  const dataUrl = await evalJSON(`window.BeadApp.viewer.snapshotPNG()`);
+  fs.writeFileSync(path.join(OUT, name), Buffer.from(dataUrl.split(",")[1], "base64"));
+  console.log("saved", name, "(3D canvas)");
+}
 // 切到 3D 后暂停渲染循环（保留最后一帧）：布局检查不需要持续渲染，
-// 软件渲染（SwiftShader）一直跑会让无头 Chrome 偶发无响应
+// 软件渲染（SwiftShader）一直跑会让无头 Chrome 偶发无响应。
+// 首次进入 3D 要建 WebGL 上下文、生成环境贴图并编译着色器，软件渲染下是同步阻塞的，机器忙时可能很久：给足超时
 async function to3dPaused() {
-  await evalJSON(`document.querySelector('[data-view="3d"]').click()`);
+  await evalJSON(`document.querySelector('[data-view="3d"]').click()`, false, 120000);
   await sleep(1500);
-  await evalJSON(`window.BeadApp.viewer.setActive(false)`);
+  await evalJSON(`window.BeadApp.viewer.setActive(false)`, false, 120000);
   await sleep(200);
 }
-const redraw3d = () => evalJSON(`window.BeadApp.viewer._renderOnce()`);
 
 try {
   await setViewport(390, 844);
   await c.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const loaded = c.waitEvent("Page.loadEventFired");
-  // 密度取 6：布局与密度无关，低密度让无头 Chrome 的软件渲染（SwiftShader）足够快
-  await c.send("Page.navigate", { url: SITE + "?preset=DeepSeek&density=6" });
+  // 密度取 4：布局与密度无关，低密度让无头 Chrome 的软件渲染（SwiftShader）足够快
+  await c.send("Page.navigate", { url: SITE + "?preset=DeepSeek&density=4" });
   await loaded;
   await evalJSON(`localStorage.setItem('perlerbeads-theme','light')`);
   await evalJSON(`Promise.all([...document.images].map((i) => i.decode().catch(() => {})))`, true);
@@ -143,7 +147,7 @@ try {
   // 2) 390 宽：3D
   await to3dPaused();
   s = await checkLayout("390", "3d");
-  await shotFull("mobile_3d.png", 390, 844, s.docH, redraw3d);
+  await shot3dCanvas("mobile_3d.png");
 
   // 3) 360 宽（更窄的安卓机）：2D 与 3D
   await setViewport(360, 800); await sleep(500);

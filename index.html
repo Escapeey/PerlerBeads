@@ -23,11 +23,14 @@
     <h1>拼豆生成器</h1>
   </div>
   <div class="topbar-right">
+    <button type="button" class="fullscreen-toggle" id="fullscreenBtn" title="全屏显示" aria-label="进入全屏">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
     <button type="button" class="theme-toggle" id="themeToggle" title="切换深色模式（D）" aria-label="切换深色模式">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
-    <span class="badge" id="versionBadge">v0.3.5</span>
+    <span class="badge" id="versionBadge">v0.4.0</span>
   </div>
 </header>
 
@@ -127,9 +130,14 @@
 </main>
 
 <footer class="foot">
-  <span>PerlerBeads <span id="footerVersion">v0.3.5</span></span>
+  <span>PerlerBeads <span id="footerVersion">v0.4.0</span></span>
   <span class="hint">开发者:Veyr</span>
 </footer>
+
+<!-- 全屏预览时浮动在右上角的退出按钮（平时隐藏） -->
+<button type="button" class="fs-exit" id="fullscreenExit" title="退出全屏" aria-label="退出全屏" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+</button>
 
 <script src="js/core.js"></script>
 <script src="js/render.js"></script>

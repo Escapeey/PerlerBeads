@@ -105,13 +105,13 @@ await sleep(2000);
 await evalJSON(`localStorage.setItem('perlerbeads-theme','light')`);
 await reload();
 
-// 1) 文本「拼豆生成器」+ 无副标题小字 + 无 logo 圆点 + 徽章 v0.3.5
+// 1) 文本「拼豆生成器」+ 无副标题小字 + 无 logo 圆点 + 徽章 v0.4.0
 let t = JSON.parse(await titleState());
 check("h1 text 拼豆生成器", t.h1 === "拼豆生成器", t.h1);
 check("document.title 拼豆生成器", t.docTitle === "拼豆生成器 · PerlerBeads", t.docTitle);
 check("no subtitle .sub", t.hasSub === false, "hasSub=" + t.hasSub);
 check("no logo dot", t.hasLogo === false, "hasLogo=" + t.hasLogo);
-check("version badge v0.3.5", t.badge === "v0.3.5" && t.badge === t.footer, t.badge);
+check("version badge v0.4.0", t.badge === "v0.4.0" && t.badge === t.footer, t.badge);
 check("light default", t.dark === false, "dark=" + t.dark);
 check("footer hint 开发者:Veyr", t.footHint === "开发者:Veyr", t.footHint);
 check("footer no 变更文档/开发者日志", !/变更文档|开发者日志/.test(t.footText), t.footText);
