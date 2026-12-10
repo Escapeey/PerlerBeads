@@ -11,6 +11,7 @@
 - **2D 预览**：明亮金属 / 明亮塑料两种风格；深灰 / 浅色 / 透明三种背景（默认透明）；实心 / 空心两种豆粒模型。
 - **3D 视图**：three.js 实例化渲染；拖拽旋转、滚轮缩放、右键平移；可重置视角、自动旋转。
 - **导出**：2D 全分辨率 PNG；3D 当前视角 PNG；GLB（可在 Blender 打开）。
+- **全屏预览**：顶栏按钮进入，预览铺满屏幕、界面其余部分隐藏，右上角退出；手机可用（没有全屏 API 的浏览器退化为页面内铺满）。
 - **其他**：深色模式（右上角按钮或 `D` 键）、左上角返回主页按钮。
 
 ### 目的
@@ -32,7 +33,7 @@
 
 数据流：图片 → `loadImage()`（最长边缩到 4096，取像素）→ `core.generate()` → `{ spec, beads }` → 2D 走 `render.renderBeads()`，3D 走 `BeadViewer.setResult()` → 下载 PNG / 导出 GLB。
 
-测试：`node test/validate.mjs` 与 Blender 真值比对；`test/capture_*.mjs`（标题名牌、缩略图取景、手机布局 `capture_mobile.mjs` 等）与 `test/ui_*.mjs` 需要先起 `node tools/serve.mjs 8766` 和带 `--remote-debugging-port=9222` 的无头 Chrome。
+测试：`node test/validate.mjs` 与 Blender 真值比对；`test/capture_*.mjs`（标题名牌、缩略图取景、手机布局 `capture_mobile.mjs`、全屏 `capture_fullscreen.mjs` 等）与 `test/ui_*.mjs` 需要先起 `node tools/serve.mjs 8766` 和带 `--remote-debugging-port=9222` 的无头 Chrome。
 
 部署：push `main` → GitHub Pages（子路径 `/PerlerBeads/`）。
 
@@ -47,6 +48,7 @@
   3. 把豆粒模型切到「空心」，看内孔透出背景。
   4. 切到「3D 视图」，拖拽旋转、滚轮缩放，再点「自动旋转」。
   5. 下载 PNG；切到 3D 导出 GLB，用 Blender 打开。
+  6. 点顶栏右侧的全屏按钮，预览铺满屏幕；右上角退出。
 
 ## 3. 三步上手
 
@@ -146,6 +148,7 @@
 | 空心和实心怎么选 | 实心是默认；空心是真实中空管，内孔半径是外半径的一半。2D 内孔透出所选背景，3D 是圆环截面挤出。 |
 | 3D 视图黑屏 | 需要 WebGL；无头环境要用 SwiftShader 软件渲染。 |
 | 手机上在 3D 画布里滑动，页面不滚动 | 3D 画布把触摸留给了视角控制（单指旋转、双指缩放和平移）；在画布以外的区域滑动来滚动页面。 |
+| 点全屏后地址栏还在 | iPhone Safari 这类浏览器对非视频元素没有全屏 API，此时是页面内铺满：预览占满可见区域，但地址栏不会隐藏。 |
 | GLB 导入 Blender 后没有颜色 | 导出用 `EXT_mesh_gpu_instancing` + 逐实例颜色 `_COLOR_0`。Blender 5.2 能导入（实例展开为独立网格），但它的 glTF 导入器不读逐实例颜色。颜色以网站 3D 视图为准。 |
 | 直接双击 `index.html` 打不开 | 页面用 ES 模块加载脚本，浏览器在 `file://` 下会拦截；用 `node tools/serve.mjs` 起服务访问。 |
 | 缩略图把头裁掉了 | 缩略图默认顶部对齐；主体偏下的素材在 `PRESETS` 里加 `thumbPos`（如 `"50% 65%"`）。 |

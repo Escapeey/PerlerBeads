@@ -5,6 +5,40 @@
 
 ---
 
+## v0.4.0 — 全屏预览按钮（手机可用）
+
+- **时间点**：2026-12-10 09:28 (+0800)
+- **变更文档（回溯点）**：[`docs/archive/version/v0-4-0.md`](version/v0-4-0.md)
+  - 含：改动原因 / 改动方案 / 最终改动方案 / 改动结果 / 遗留事项 / 风险点
+- **改动摘要**：针对「参考 HoloSticker 最近的更改，加个全屏显示的按钮」，移植 HoloSticker v0.13.0（其提交 `2363ac1`）的做法。
+  顶栏右侧加全屏入口；进入后隐藏顶栏 / 参数面板 / 统计与操作 / 页脚，预览铺满视口，右上角浮动退出按钮（手机 40px、≥640px 32px）；优先浏览器 Fullscreen API，不支持或被拒时页面内铺满；`fullscreenchange` 与 Esc 同步退出；<380px 隐藏顶栏版本徽章。
+  新增 `test/capture_fullscreen.mjs`；`capture_mobile` 的 3D 留证改为读 3D 画布。**仅改布局与交互，2D/3D 渲染与算法未改**。
+
+### 回溯点文件路径
+
+| 类别 | 路径 |
+|---|---|
+| 页面 | `index.html`（`#fullscreenBtn` / `#fullscreenExit`；v0.4.0 徽章 / footer） |
+| 版本/交互 | `js/app.js`（`VERSION="v0.4.0"`；全屏切换与同步） |
+| 样式 | `css/style.css`（全屏按钮、`.fs` 布局、窄屏徽章） |
+| 测试/留证 | `test/capture_fullscreen.mjs`（新增）、`test/capture_mobile.mjs`、`test/capture_title.mjs`、`docs/analysis/shots/fullscreen_{desktop_2d,desktop_3d,mobile_2d}.png`（新增）、`mobile_{2d,3d}.png` / `title_{light,dark}.png`（刷新） |
+| 说明 | `README.md`（功能、在线体验、常见问题、测试说明） |
+| 渲染/算法（未改） | `js/core.js`、`js/render.js`、`js/view3d.js` |
+
+### git commit 信息（本版本 commit 位置总结）
+
+| 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
+|---|---|---|---|---|
+| H1 | code | `0a8555f` | `0a8555f338b8c75deb62c8c491cc655259721c22` | feat: v0.4.0 全屏预览按钮（手机可用） |
+| H2 | docs | 待回填 | 待回填 | docs: v0.4.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
+
+> 验证结论：`node test/capture_fullscreen.mjs` → ALL PASS（桌面 2D / 3D、手机 390、360 / 320，无页面错误）；`node test/capture_mobile.mjs` → ALL PASS；`node test/capture_title.mjs` → ALL PASS（徽章 v0.4.0 === footer）；
+> `node test/capture_thumbs.mjs` → ALL PASS；`node test/validate.mjs` → PASS（317/317，maxErr 0.005/255）。无头环境里原生全屏不生效，验证的是页面内铺满路径，原生全屏未在真机验证。
+> 遗留：全屏下无法导出（按钮在隐藏的统计 / 操作行里）；3D 留证为画布内容，不含工具条与退出按钮。
+
+---
+
 ## v0.3.5 — 手机端布局修复（窄屏自然滚动、面板不再互相遮挡、按钮文字不竖排）
 
 - **时间点**：2026-12-09 17:47 (+0800)
