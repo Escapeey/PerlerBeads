@@ -30,7 +30,7 @@
 | 序 | 类型 | 短哈希 | 完整哈希 | 说明 |
 |---|---|---|---|---|
 | H1 | code | `0a8555f` | `0a8555f338b8c75deb62c8c491cc655259721c22` | feat: v0.4.0 全屏预览按钮（手机可用） |
-| H2 | docs | 待回填 | 待回填 | docs: v0.4.0 变更文档 + 开发者日志（六回溯点齐全） |
+| H2 | docs | `da7f962` | `da7f962ab48d43c930e5122f8b5bd8ad12798a95` | docs: v0.4.0 变更文档 + 开发者日志（六回溯点齐全） |
 | H3 | bookkeeping | 本条记录所在提交 | — | chore: 在 CHANGELOG 回填 H2 哈希，闭合回溯链 |
 
 > 验证结论：`node test/capture_fullscreen.mjs` → ALL PASS（桌面 2D / 3D、手机 390、360 / 320，无页面错误）；`node test/capture_mobile.mjs` → ALL PASS；`node test/capture_title.mjs` → ALL PASS（徽章 v0.4.0 === footer）；
